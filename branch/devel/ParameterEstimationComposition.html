@@ -6,11 +6,11 @@
 <!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
 <head>
   <meta charset="utf-8">
-  <meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>ParameterEstimationComposition &mdash; PsyNeuLink 0+untagged.16.gc7c172b documentation</title>
+  <title>ParameterEstimationComposition &mdash; PsyNeuLink 0.9.0.0+3379.g561654c4a documentation</title>
   
 
   
@@ -33,7 +33,7 @@
   <link rel="stylesheet" href="_static/css/custom.css" type="text/css" />
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
-    <link rel="next" title="Subsystems" href="Subystems.html" />
+    <link rel="next" title="Distributed Fitting" href="DistributedFitting.html" />
     <link rel="prev" title="OptimizationControlMechanism" href="OptimizationControlMechanism.html" /> 
 
   
@@ -101,7 +101,7 @@
               
               
                 <div class="version">
-                  0+untagged.16.gc7c172b
+                  0.9.0.0+3379
                 </div>
               
             
@@ -204,215 +204,437 @@
              <article itemprop="articleBody" id="psyneulink-article" class="psyneulink-article">
               
   <section id="parameterestimationcomposition">
-<h1>ParameterEstimationComposition<a class="headerlink" href="#parameterestimationcomposition" title="Permalink to this headline">¶</a></h1>
+<h1>ParameterEstimationComposition<a class="headerlink" href="#parameterestimationcomposition" title="Link to this heading">¶</a></h1>
 <div class="related docutils container">
 <p><em>Related</em></p>
 <div class="toctree-wrapper compound">
 <ul>
 <li class="toctree-l1"><a class="reference internal" href="OptimizationControlMechanism.html">OptimizationControlMechanism</a></li>
+<li class="toctree-l1"><a class="reference internal" href="DistributedFitting.html">Distributed Fitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="HierarchicalFitting.html">Hierarchical Fitting</a></li>
+<li class="toctree-l1"><a class="reference internal" href="NeuralLikelihood.html">Neural Likelihoods</a></li>
 </ul>
 </div>
 </div>
 <div class="toctree-wrapper compound">
 </div>
-<span class="target" id="module-psyneulink.core.compositions.parameterestimationcomposition"></span><section id="contents">
-<h2>Contents<a class="headerlink" href="#contents" title="Permalink to this headline">¶</a></h2>
+<section id="migrating-parameter-spaces">
+<span id="pec-parameter-space-migration"></span><h2>Migrating Parameter Spaces<a class="headerlink" href="#migrating-parameter-spaces" title="Link to this heading">¶</a></h2>
+<p>Each entry in <code class="docutils literal notranslate"><span class="pre">parameters</span></code> now requires an explicit search-space dictionary.
+Bare lists, NumPy arrays, and tuples are rejected, including when building a PEC
+only to evaluate <code class="docutils literal notranslate"><span class="pre">log_likelihood()</span></code>. A two-element tuple is accepted inside
+<code class="docutils literal notranslate"><span class="pre">&quot;bounds&quot;</span></code>, but does not by itself declare a continuous range.</p>
+<p>For continuous fitting, replace sample arrays with bounds:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="c1"># Previously:</span>
+<span class="n">parameters</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="n">np</span><span class="o">.</span><span class="n">linspace</span><span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">,</span> <span class="mi">100</span><span class="p">)}</span>
+
+<span class="c1"># Now:</span>
+<span class="n">parameters</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="p">{</span><span class="s2">"bounds"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)}}</span>
+</pre></div>
+</div>
+<p>Differential evolution has always searched continuously between the endpoints;
+the intermediate samples did not restrict its candidates. Hierarchical fitting
+also requires continuous bounds. Optuna supports continuous bounds as well.</p>
+<p>For a grid, specify the spacing directly:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">parameters</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="p">{</span><span class="s2">"bounds"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="s2">"step"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">}}</span>
+</pre></div>
+</div>
+<p>The grid starts at the lower bound and ends at the largest grid point no greater
+than the upper bound. If the step does not divide the interval, Optuna warns and
+reduces the grid’s upper endpoint. PEC passes the specified step through without
+inferring or rounding it.</p>
+<p>For exact allowed values, including irregularly spaced values, use:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="n">parameters</span> <span class="o">=</span> <span class="p">{(</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="p">{</span><span class="s2">"values"</span><span class="p">:</span> <span class="p">[</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">0.25</span><span class="p">,</span> <span class="mf">0.9</span><span class="p">]}}</span>
+</pre></div>
+</div>
+<p>NumPy arrays are accepted inside <code class="docutils literal notranslate"><span class="pre">&quot;values&quot;</span></code>. These are categorical choices to
+Optuna, which changes sampler behavior compared with a numeric grid. Choose
+<code class="docutils literal notranslate"><span class="pre">&quot;step&quot;</span></code> when numeric grid spacing is intended. Currently, grids and exact choices
+are supported only by the Optuna backend; differential evolution and hierarchical
+fitting reject them.</p>
+<p>PEC raises a <code class="docutils literal notranslate"><span class="pre">ValueError</span></code> before evaluating an Optuna proposal outside the
+declared space. This also applies to values queued with <code class="docutils literal notranslate"><span class="pre">study.enqueue_trial()</span></code>.
+When resuming a study, its best trial must fit the current spaces for PEC to
+return it as the result.</p>
+<p>Code that reads <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction.fit_param_bounds</span></code> should now unpack
+<code class="docutils literal notranslate"><span class="pre">(lower,</span> <span class="pre">upper)</span></code> pairs. Optuna distributions, including steps or choices, are
+available through <code class="docutils literal notranslate"><span class="pre">fit_param_distributions</span></code>.</p>
+<section id="contents">
+<span id="module-psyneulink.core.compositions.parameterestimationcomposition"></span><h3>Contents<a class="headerlink" href="#contents" title="Link to this heading">¶</a></h3>
 <blockquote>
 <div><ul class="simple">
 <li><p><a class="reference internal" href="#parameterestimationcomposition-overview"><span class="std std-ref">Overview</span></a></p></li>
 <li><p><a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a></p></li>
 <li><p><a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a></p></li>
 <li><p><a class="reference internal" href="#parameterestimationcomposition-supported-optimizers"><span class="std std-ref">Supported Optimizers</span></a></p></li>
+<li><p><a class="reference internal" href="#parameterestimationcomposition-examples"><span class="std std-ref">Usage Examples</span></a></p></li>
 <li><p><a class="reference internal" href="#parameterestimationcomposition-class-reference"><span class="std std-ref">Class Reference</span></a></p></li>
 </ul>
 </div></blockquote>
 </section>
 <section id="overview">
-<span id="parameterestimationcomposition-overview"></span><h2>Overview<a class="headerlink" href="#overview" title="Permalink to this headline">¶</a></h2>
-<p>A <a class="reference internal" href="#"><span class="doc">ParameterEstimationComposition</span></a> is a subclass of <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> that is used to estimate specified <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameters</span></code></a> of a <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> Composition,
-in order to fit the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outputs</span></code></a>
-of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> to a set of data (<a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>),
-or to optimize its <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">net_outcome</span></code></a> according to an <a class="reference internal" href="OptimizationFunctions.html#psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction.objective_function" title="psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a>
-(<a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>). In either case, when the ParameterEstimationComposition is <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.run" title="psyneulink.core.compositions.composition.Composition.run"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">run</span></code></a> with a given set of <a class="reference internal" href="Composition.html#composition-execution-inputs"><span class="std std-ref">inputs</span></a>, it returns the set of
-parameter values in its <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimized_parameter_values</span></code></a>
-attribute that it estimates best satisfy either of those conditions, and the results of running the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> with those parameters in its <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">results</span></code></a>
-attribute.  The arguments below are the primary ones used to configure a ParameterEstimationComposition for either
-<a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a> or <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>), followed by
-sections that describe arguments specific to each.</p>
+<span id="parameterestimationcomposition-overview"></span><h3>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h3>
+<p>A <a class="reference internal" href="#"><span class="doc">ParameterEstimationComposition</span></a> is a subclass of <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> that estimates specified <code class="xref any docutils literal notranslate"><span class="pre">parameters</span></code> of a <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> Composition. It can
+fit the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outputs</span></code></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> to empirical data (<a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>) by maximizing
+likelihood using kernel density estimation (KDE), or it can optimize a user-provided scalar <a class="reference internal" href="OptimizationFunctions.html#psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction.objective_function" title="psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a>
+(<a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>). In either case, when the ParameterEstimationComposition is
+<a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.run" title="psyneulink.core.compositions.composition.Composition.run"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">run</span></code></a> with a given set of <a class="reference internal" href="Composition.html#composition-execution-inputs"><span class="std std-ref">inputs</span></a>, it sets its
+<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimized_parameter_values</span></code></a> attribute to the parameter
+values that best satisfy the fitting or optimization objective. The <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">results</span></code></a>
+attribute is also set to the optimal parameter values. The arguments below configure a ParameterEstimationComposition
+for either <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a> or <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>; later
+sections describe arguments specific to each mode.</p>
 <blockquote>
 <div><ul id="parameterestimationcomposition-model">
-<li><p><strong>model</strong> - this is a convenience argument that can be used to specify a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> other than the
-ParameterEstimationComposition itself as the model. Alternatively, the model to be fit can be constructed
-within the ParameterEstimationComposition itself, using the <strong>nodes</strong> and/or <strong>pathways</strong> arguments of its
-constructor (see <a class="reference internal" href="Composition.html#composition-constructor"><span class="std std-ref">Using the Constructor</span></a> for additional details).   The <strong>model</strong> argument
-or the <strong>nodes</strong>, <strong>pathways</strong>, and/or <strong>projections</strong> arguments must be specified, but not both.</p>
+<li><p><strong>model</strong> - specifies the <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> whose <code class="xref any docutils literal notranslate"><span class="pre">parameters</span></code> are to be estimated.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>Neither the <strong>controller</strong> nor any of its associated arguments can be specified in the constructor for a
 ParameterEstimationComposition; this is constructed automatically using the arguments described below.</p>
 </div>
 </li>
-<li><p><strong>parameters</strong> - specifies the parameters of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> to be
-estimated.  These are specified in a dict, in which the key of each entry specifies a parameter to estimate,
-and its value either a range of values to sample for that parameter or a distribution from which to draw them.</p></li>
-<li><p><strong>outcome_variables</strong> - specifies the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.NodeRole.OUTPUT" title="psyneulink.core.compositions.composition.NodeRole.OUTPUT"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">OUTPUT</span></code></a> <a class="reference internal" href="Composition.html#composition-nodes"><span class="std std-ref">Nodes</span></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>, the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">values</span></code></a> of which are used
-to evaluate the fit of the different combination of parameter values sampled.</p></li>
+<li><p><strong>parameters</strong> - specifies the <code class="xref any docutils literal notranslate"><span class="pre">parameters</span></code> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> to be estimated.  These are specified in a dict, in which the key
+of each entry specifies a parameter to estimate, and its value specifies continuous bounds, a regular grid,
+or exact choices. For example, <code class="docutils literal notranslate"><span class="pre">{&quot;bounds&quot;:</span> <span class="pre">(0.1,</span> <span class="pre">1.0)}</span></code> specifies a continuous range. See <strong>parameters</strong>
+in the class reference for the supported forms.</p></li>
+<li><p><strong>outcome_variables</strong> - specifies the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.NodeRole.OUTPUT" title="psyneulink.core.compositions.composition.NodeRole.OUTPUT"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">OUTPUT</span></code></a> <a class="reference internal" href="Composition.html#composition-nodes"><span class="std std-ref">Nodes</span></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>, the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">values</span></code></a> of which are used to evaluate the
+fit of the different combinations of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values sampled. An
+important limitation of the PEC is that the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>
+must be a subset of the output ports of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>’s terminal Mechanism.</p></li>
+<li><p><strong>optimization_function</strong> - specifies the function used to search over the combinations of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values to be estimated. This is usually a <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code>,
+which supports SciPy differential evolution and Optuna samplers or studies. Passing <code class="docutils literal notranslate"><span class="pre">&quot;differential_evolution&quot;</span></code>
+is a shorthand for <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction(method=&quot;differential_evolution&quot;)</span></code>.</p></li>
 <li><p><strong>num_estimates</strong> - specifies the number of independent samples that are estimated for a given combination of
-parameter values.</p></li>
+<code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values.</p></li>
+<li><p><strong>num_trials_per_estimate</strong> - specifies the number of trials executed when the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>
+is run for each estimate of a combination of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values.
+Typically, this can be left unspecified and the <a class="reference internal" href="Composition.html"><span class="doc">model</span></a> will be run until all trials of inputs are
+exhausted.</p></li>
 </ul>
 </div></blockquote>
 </section>
 <section id="data-fitting">
-<span id="parameterestimationcomposition-data-fitting"></span><h2>Data Fitting<a class="headerlink" href="#data-fitting" title="Permalink to this headline">¶</a></h2>
+<span id="parameterestimationcomposition-data-fitting"></span><h3>Data Fitting<a class="headerlink" href="#data-fitting" title="Link to this heading">¶</a></h3>
 <p>The ParameterEstimationComposition can be used to find a set of parameters for the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> such that, when it is run with a given set of inputs, its results
-best match a specified set of empirical data.  This requires the following additional arguments to be specified:</p>
+best match (maximum likelihood) a specified set of empirical data. This requires that the <strong>data</strong> argument be
+specified:</p>
 <blockquote>
 <div><ul class="simple" id="parameterestimationcomposition-data">
 <li><p><strong>data</strong> - specifies the data to which the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>
-are fit in the estimation process.  They must be in a format that aligns the specification of
-<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>.</p></li>
-<li><p><strong>optimization_function</strong> - specifies the function used to compare the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">values</span></code></a> of the
-<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a> with the <strong>data</strong>, and search over values
-of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameters</span></code></a> that maximize the fit. This must be either
-<code class="xref any docutils literal notranslate"><span class="pre">ParameterEstimationFunction</span></code> or a subclass of that.  By default, ParameterEstimationFunction uses maximum
-likelihood estimation (MLE) to compare the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>
-and the data, and
-for searching over parameter combinations.</p></li>
+are fit in the estimation process.  They must be in a format that aligns with the specification of
+the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>. The parameter data should be a
+pandas DataFrame where each column corresponds to one of the
+<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>. If one of the outcome variables should be
+treated as a categorical variable (e.g. a decision value in a two-alternative forced choice task modeled by a
+DDM), then it should be specified as a pandas Categorical variable.</p></li>
+<li><p><strong>objective_function</strong> - A function that computes the sum of the log likelihood of the data is automatically
+assigned for data fitting purposes and should not need to be specified. This function uses a kernel density
+estimation of the data to compute the likelihood of the data given the model. If you would like to use your own
+estimation of the likelihood, see <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a> below.</p></li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The <strong>objective_function</strong> argument should NOT be specified for data fitting; specifying both the
+<strong>data</strong> and <strong>objective_function</strong> arguments generates an error.</p>
+</div>
 </div></blockquote>
 </section>
 <section id="parameter-optimization">
-<span id="parameterestimationcomposition-optimization"></span><h2>Parameter Optimization<a class="headerlink" href="#parameter-optimization" title="Permalink to this headline">¶</a></h2>
+<span id="parameterestimationcomposition-optimization"></span><h3>Parameter Optimization<a class="headerlink" href="#parameter-optimization" title="Link to this heading">¶</a></h3>
+<p>The ParameterEstimationComposition can be used to find a set of parameters for the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> such that, when it is run with a given set of inputs, its results
+either maximize or minimize the <strong>objective_function</strong>, as determined by the <strong>optimization_function</strong>. This
+requires that the <strong>objective_function</strong> argument be specified:</p>
 <blockquote>
 <div><ul class="simple" id="parameterestimationcomposition-objective-function">
 <li><p><strong>objective_function</strong> - specifies a function used to evaluate the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">values</span></code></a> of the
 <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>, according to which combinations of
-<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameters</span></code></a> are assessed.  The shape of the <a class="reference internal" href="Component.html#psyneulink.core.components.component.Component.variable" title="psyneulink.core.components.component.Component.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> of the <strong>objective_function</strong> (i.e., its first positional argument) must be the same as
-an array containing the <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of the OutputPort corresponding to each  item specified in
-<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>.</p></li>
-<li><p><strong>optimization_function</strong> - specifies the function used to search over values of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameters</span></code></a> in order to optimize the <strong>objective_function</strong>.  It can be any
-<a class="reference internal" href="OptimizationFunctions.html#psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction" title="psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction"><code class="xref any py py-class docutils literal notranslate"><span class="pre">OptimizationFunction</span></code></a> that accepts an <a class="reference internal" href="OptimizationFunctions.html#psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction" title="psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction"><code class="xref any py py-class docutils literal notranslate"><span class="pre">objective_function</span></code></a> as an argument or specifies
-one by default.  By default <a class="reference internal" href="OptimizationFunctions.html#psyneulink.core.components.functions.optimizationfunctions.GridSearch" title="psyneulink.core.components.functions.optimizationfunctions.GridSearch"><code class="xref any py py-class docutils literal notranslate"><span class="pre">GridSearch</span></code></a> is used which exhaustively evaluates all combinations of  <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> values, and returns the set that either maximizes or minimizes the
-<strong>objective_function</strong>.</p></li>
+<code class="xref any docutils literal notranslate"><span class="pre">parameters</span></code> are assessed; this must be a <code class="docutils literal notranslate"><span class="pre">Callable</span></code>
+that takes a 3d array as its only argument, the shape of which will be (<strong>num_trials</strong>, <strong>num_estimates</strong>,
+number of <strong>outcome_variables</strong>).  The function should specify how to aggregate the value of each
+<strong>outcome_variable</strong> over <strong>num_estimates</strong> and/or <strong>num_trials</strong> if either is greater than 1.</p></li>
 </ul>
+<div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The <strong>data</strong> argument should NOT be specified for parameter optimization;  specifying both the
+<strong>objective_function</strong> and the <strong>data</strong> arguments generates an error.</p>
+</div>
 </div></blockquote>
 </section>
 <section id="supported-optimizers">
-<span id="parameterestimationcomposition-supported-optimizers"></span><h2>Supported Optimizers<a class="headerlink" href="#supported-optimizers" title="Permalink to this headline">¶</a></h2>
-<p>TBD</p>
+<span id="parameterestimationcomposition-supported-optimizers"></span><h3>Supported Optimizers<a class="headerlink" href="#supported-optimizers" title="Link to this heading">¶</a></h3>
+<p>A ParameterEstimationComposition uses <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code> to search candidate parameter values. The search method
+is configured by the <code class="docutils literal notranslate"><span class="pre">method</span></code> argument of <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code>; it is separate
+from the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a> that scores each candidate.</p>
+<p>Supported <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code> methods include:</p>
+<ul class="simple">
+<li><p><code class="docutils literal notranslate"><span class="pre">&quot;differential_evolution&quot;</span></code>
+<a class="reference external" href="https://docs.scipy.org/doc/scipy/reference/generated/scipy.optimize.differential_evolution.html">Differential evolution</a>
+as implemented by SciPy.</p></li>
+<li><p>Optuna sampler instances, such as <code class="docutils literal notranslate"><span class="pre">optuna.samplers.RandomSampler(seed=0)</span></code> or
+<code class="docutils literal notranslate"><span class="pre">optuna.samplers.CmaEsSampler(seed=0)</span></code>.</p></li>
+<li><p>Optuna sampler classes, such as <code class="docutils literal notranslate"><span class="pre">optuna.samplers.TPESampler</span></code>. In this form, keyword arguments for the sampler can
+be passed using <code class="docutils literal notranslate"><span class="pre">optuna_kwargs</span></code>.</p></li>
+<li><p>Optuna <a class="reference external" href="https://optuna.readthedocs.io/en/stable/reference/generated/optuna.study.Study.html">Study</a> objects.</p></li>
+</ul>
+<p>The <code class="docutils literal notranslate"><span class="pre">max_iterations</span></code> argument specifies the number of generations for
+<code class="docutils literal notranslate"><span class="pre">&quot;differential_evolution&quot;</span></code> and the number of trials for Optuna methods. The
+<code class="docutils literal notranslate"><span class="pre">direction</span></code> argument controls whether the objective is minimized or maximized.</p>
+<p>For Dask/SLURM execution of data-fitting runs, pass <code class="docutils literal notranslate"><span class="pre">distributed=True</span></code> to either <code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition</span></code> or
+<code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code>; see <a class="reference internal" href="DistributedFitting.html#distributedfitting"><span class="std std-ref">Distributed Fitting</span></a>.</p>
+<p>To fit several participants jointly rather than one at a time, stack their trials into a single <strong>data</strong> table and pass
+<code class="docutils literal notranslate"><span class="pre">fit_method=&quot;hierarchical&quot;</span></code>; see <a class="reference internal" href="HierarchicalFitting.html#hierarchicalfitting"><span class="std std-ref">Hierarchical Fitting</span></a>.</p>
+<p>To score the data with a density estimator trained beforehand on simulated data, rather than by simulating the model
+on every evaluation, pass <code class="docutils literal notranslate"><span class="pre">likelihood_estimator=&quot;neural&quot;</span></code>; see <a class="reference internal" href="NeuralLikelihood.html#neurallikelihood"><span class="std std-ref">Neural Likelihoods</span></a>.</p>
+</section>
+<section id="usage-examples">
+<span id="parameterestimationcomposition-examples"></span><h3>Usage Examples<a class="headerlink" href="#usage-examples" title="Link to this heading">¶</a></h3>
+<p>The examples below show the PEC-specific configuration. They assume that <code class="docutils literal notranslate"><span class="pre">comp</span></code> is the <code class="docutils literal notranslate"><span class="pre">Composition</span></code> being fit,
+<code class="docutils literal notranslate"><span class="pre">decision</span></code> is an output <code class="docutils literal notranslate"><span class="pre">Mechanism</span></code>, <code class="docutils literal notranslate"><span class="pre">trial_inputs</span></code> contains the inputs used to run the model, and <code class="docutils literal notranslate"><span class="pre">data_to_fit</span></code>
+is a pandas DataFrame with columns matching the requested outcome variables.</p>
+<p>Data fitting with SciPy differential evolution:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">psyneulink</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pnl</span>
+
+<span class="n">pec</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ParameterEstimationComposition</span><span class="p">(</span>
+    <span class="n">nodes</span><span class="o">=</span><span class="n">comp</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{(</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="p">{</span><span class="s2">"bounds"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">)}},</span>
+    <span class="n">outcome_variables</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">decision</span><span class="o">.</span><span class="n">output_ports</span><span class="p">[</span><span class="n">pnl</span><span class="o">.</span><span class="n">DECISION_OUTCOME</span><span class="p">],</span>
+        <span class="n">decision</span><span class="o">.</span><span class="n">output_ports</span><span class="p">[</span><span class="n">pnl</span><span class="o">.</span><span class="n">RESPONSE_TIME</span><span class="p">],</span>
+    <span class="p">],</span>
+    <span class="n">data</span><span class="o">=</span><span class="n">data_to_fit</span><span class="p">,</span>
+    <span class="n">optimization_function</span><span class="o">=</span><span class="n">pnl</span><span class="o">.</span><span class="n">PECOptimizationFunction</span><span class="p">(</span>
+        <span class="n">method</span><span class="o">=</span><span class="s2">"differential_evolution"</span><span class="p">,</span>
+        <span class="n">max_iterations</span><span class="o">=</span><span class="mi">20</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">num_estimates</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+    <span class="n">initial_seed</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
+    <span class="n">same_seed_for_all_parameter_combinations</span><span class="o">=</span><span class="kc">True</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">pec</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="n">comp</span><span class="p">:</span> <span class="n">trial_inputs</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>Parameter optimization with an Optuna sampler:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">numpy</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">np</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psyneulink</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pnl</span>
+
+<span class="k">def</span><span class="w"> </span><span class="nf">reward_rate</span><span class="p">(</span><span class="n">sim_data</span><span class="p">):</span>
+    <span class="k">return</span> <span class="n">np</span><span class="o">.</span><span class="n">mean</span><span class="p">(</span><span class="n">sim_data</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">0</span><span class="p">]</span> <span class="o">/</span> <span class="n">sim_data</span><span class="p">[:,</span> <span class="p">:,</span> <span class="mi">1</span><span class="p">])</span>
+
+<span class="n">pec</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ParameterEstimationComposition</span><span class="p">(</span>
+    <span class="n">nodes</span><span class="o">=</span><span class="n">comp</span><span class="p">,</span>
+    <span class="n">parameters</span><span class="o">=</span><span class="p">{(</span><span class="s2">"threshold"</span><span class="p">,</span> <span class="n">decision</span><span class="p">):</span> <span class="p">{</span><span class="s2">"bounds"</span><span class="p">:</span> <span class="p">(</span><span class="mf">0.1</span><span class="p">,</span> <span class="mf">1.0</span><span class="p">),</span> <span class="s2">"step"</span><span class="p">:</span> <span class="mf">0.1</span><span class="p">}},</span>
+    <span class="n">outcome_variables</span><span class="o">=</span><span class="p">[</span>
+        <span class="n">decision</span><span class="o">.</span><span class="n">output_ports</span><span class="p">[</span><span class="n">pnl</span><span class="o">.</span><span class="n">DECISION_OUTCOME</span><span class="p">],</span>
+        <span class="n">decision</span><span class="o">.</span><span class="n">output_ports</span><span class="p">[</span><span class="n">pnl</span><span class="o">.</span><span class="n">RESPONSE_TIME</span><span class="p">],</span>
+    <span class="p">],</span>
+    <span class="n">objective_function</span><span class="o">=</span><span class="n">reward_rate</span><span class="p">,</span>
+    <span class="n">optimization_function</span><span class="o">=</span><span class="n">pnl</span><span class="o">.</span><span class="n">PECOptimizationFunction</span><span class="p">(</span>
+        <span class="n">method</span><span class="o">=</span><span class="n">optuna</span><span class="o">.</span><span class="n">samplers</span><span class="o">.</span><span class="n">TPESampler</span><span class="p">,</span>
+        <span class="n">optuna_kwargs</span><span class="o">=</span><span class="p">{</span><span class="s2">"seed"</span><span class="p">:</span> <span class="mi">0</span><span class="p">},</span>
+        <span class="n">max_iterations</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+        <span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">,</span>
+    <span class="p">),</span>
+    <span class="n">num_estimates</span><span class="o">=</span><span class="mi">100</span><span class="p">,</span>
+<span class="p">)</span>
+<span class="n">pec</span><span class="o">.</span><span class="n">run</span><span class="p">(</span><span class="n">inputs</span><span class="o">=</span><span class="p">{</span><span class="n">comp</span><span class="p">:</span> <span class="n">trial_inputs</span><span class="p">})</span>
+</pre></div>
+</div>
+<p>Using an existing Optuna study:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="kn">import</span><span class="w"> </span><span class="nn">optuna</span>
+<span class="kn">import</span><span class="w"> </span><span class="nn">psyneulink</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pnl</span>
+
+<span class="n">study</span> <span class="o">=</span> <span class="n">optuna</span><span class="o">.</span><span class="n">create_study</span><span class="p">(</span>
+    <span class="n">sampler</span><span class="o">=</span><span class="n">optuna</span><span class="o">.</span><span class="n">samplers</span><span class="o">.</span><span class="n">RandomSampler</span><span class="p">(</span><span class="n">seed</span><span class="o">=</span><span class="mi">0</span><span class="p">),</span>
+    <span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">,</span>
+<span class="p">)</span>
+
+<span class="n">optimizer</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">PECOptimizationFunction</span><span class="p">(</span>
+    <span class="n">method</span><span class="o">=</span><span class="n">study</span><span class="p">,</span>
+    <span class="n">max_iterations</span><span class="o">=</span><span class="mi">50</span><span class="p">,</span>
+    <span class="n">direction</span><span class="o">=</span><span class="s2">"maximize"</span><span class="p">,</span>
+<span class="p">)</span>
+</pre></div>
+</div>
+<p>The resulting <code class="docutils literal notranslate"><span class="pre">optimizer</span></code> can be supplied as the <strong>optimization_function</strong> argument to
+<code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition</span></code>.</p>
+</section>
+<section id="structure">
+<h3>Structure<a class="headerlink" href="#structure" title="Link to this heading">¶</a></h3>
+<div class="technical-note docutils container">
+<p>ParameterEstimationComposition uses a <code class="xref any docutils literal notranslate"><span class="pre">PEC_OCM</span></code> as its <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.controller" title="psyneulink.core.compositions.composition.Composition.controller"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">controller</span></code></a> – a specialized
+subclass of <a class="reference internal" href="OptimizationControlMechanism.html"><span class="doc">OptimizationControlMechanism</span></a> that intercepts inputs provided to the <code class="xref any docutils literal notranslate"><span class="pre">run</span></code> method of the ParameterEstimationComposition, and assigns them directly
+to the <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.state_feature_values" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.state_feature_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">state_feature_values</span></code></a> of the PEC_OCM when it executes.  By default, PEC_OCM sets
+<code class="xref any docutils literal notranslate"><span class="pre">comp_execution_mode</span></code> to <code class="docutils literal notranslate"><span class="pre">'LLVM'</span></code> for controller
+simulations; this can be overridden by assigning <code class="docutils literal notranslate"><span class="pre">'Python'</span></code> or <code class="docutils literal notranslate"><span class="pre">'PTX'</span></code> to the controller’s
+<code class="xref any docutils literal notranslate"><span class="pre">comp_execution_mode</span></code> parameter.</p>
+</div>
 </section>
 <section id="class-reference">
-<span id="parameterestimationcomposition-class-reference"></span><h2>Class Reference<a class="headerlink" href="#class-reference" title="Permalink to this headline">¶</a></h2>
+<span id="parameterestimationcomposition-class-reference"></span><h3>Class Reference<a class="headerlink" href="#class-reference" title="Link to this heading">¶</a></h3>
+</section>
+<dl class="py class">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.FitMethod">
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.compositions.parameterestimationcomposition.</span></span><span class="sig-name descname"><span class="pre">FitMethod</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.FitMethod" title="Link to this definition">¶</a></dt>
+<dd><p>How a <a class="reference internal" href="#"><span class="doc">ParameterEstimationComposition</span></a> fits its <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.StandardOutputPorts.data" title="psyneulink.core.components.ports.outputport.StandardOutputPorts.data"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">data</span></code></a>.</p>
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.FitMethod.HIERARCHICAL">
+<span class="sig-name descname"><span class="pre">HIERARCHICAL</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.FitMethod.HIERARCHICAL" title="Link to this definition">¶</a></dt>
+<dd><p>Every participant fitted jointly, each estimate informed by the rest of the group.  See
+<a class="reference internal" href="HierarchicalFitting.html#hierarchicalfitting"><span class="std std-ref">Hierarchical Fitting</span></a>.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.FitMethod._generate_next_value_">
+<span class="sig-name descname"><span class="pre">_generate_next_value_</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">start</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">count</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">last_values</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.FitMethod._generate_next_value_" title="Link to this definition">¶</a></dt>
+<dd><p>Generate the next value when not given.</p>
+<p>name: the name of the member
+start: the initial start value or None
+count: the number of existing members
+last_values: the list of values assigned</p>
+</dd></dl>
+
+</dd></dl>
+
 <dl class="py class">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.compositions.parameterestimationcomposition.</span></span><span class="sig-name descname"><span class="pre">ParameterEstimationComposition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outcome_variables</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimization_function</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objective_function</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_estimates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_trials_per_estimate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">same_seed_for_all_parameter_combinations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition" title="Permalink to this definition">¶</a></dt>
-<dd><dl class="simple">
-<dt>Composition(                                   parameters,</dt><dd><p>outcome_variables,
-model=None,
-data=None,
-objective_function=None,
-optimization_function=None,
-num_estimates=1,
-number_trials_per_estimate=None,
-initial_seed=None,
-same_seed_for_all_parameter_combinations=False
-)</p>
-</dd>
-</dl>
-<p>Subclass of <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> that estimates specified parameters either to fit the results of a Composition
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.compositions.parameterestimationcomposition.</span></span><span class="sig-name descname"><span class="pre">ParameterEstimationComposition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">parameters</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">outcome_variables</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">optimization_function</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">model</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">likelihood_include_mask</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data_categorical_dims</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objective_function</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_estimates</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">num_trials_per_estimate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_seed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">same_seed_for_all_parameter_combinations</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">depends_on</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distributed</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">distributed_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">noise_stream_policy</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'independent'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">fit_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">hierarchical_options</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">likelihood_estimator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'kde'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">likelihood_estimator_kwargs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition" title="Link to this definition">¶</a></dt>
+<dd><p>Subclass of <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> that estimates specified parameters either to fit the results of a Composition
 to a set of data or to optimize a specified function.</p>
 <p>Automatically implements an <a class="reference internal" href="OptimizationControlMechanism.html"><span class="doc">OptimizationControlMechanism</span></a> as its <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.controller" title="psyneulink.core.compositions.composition.Composition.controller"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">controller</span></code></a>,
 that is constructed using arguments to the ParameterEstimationComposition’s constructor as described below.</p>
 <p>The following arguments are those specific to ParmeterEstimationComposition; see <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> for additional
 arguments</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>parameters</strong> (<em>dict</em><em>[</em><em>Parameter:Union</em><em>[</em><em>Iterator</em><em>, </em><em>Function</em><em>, </em><em>List</em><em>, </em><em>value</em><em>]</em>) – specifies the parameters of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> used for
-<a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a> or <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>, and either
-the range of values to be evaluated for each parameter, or priors that define a distribution over those.</p></li>
-<li><p><strong>outcome_variables</strong> (<em>list</em><em>[</em><em>Composition output nodes</em><em>]</em>) – specifies the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.NodeRole.OUTPUT" title="psyneulink.core.compositions.composition.NodeRole.OUTPUT"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">OUTPUT</span></code></a> <a class="reference internal" href="Composition.html#composition-nodes"><span class="std std-ref">Nodes</span></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>,
-the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">values</span></code></a> of which are either compared to a specified <strong>data</strong> when the
-ParameterEstimationComposition is used for <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>, or used by the
-<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimization_function</span></code></a> for
-<a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>.</p></li>
-<li><p><strong>model</strong> (<em>Composition : default None</em>) – specifies an external <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> for which parameters are to be <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">fit to data</span></a> or <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">optimized</span></a>
-according to a specified <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a>.
-If <strong>model</strong> is None (the default), the ParameterEstimationComposition itself is used (see
-<a class="reference internal" href="#parameterestimationcomposition-model"><span class="std std-ref">model</span></a> for additional information).</p></li>
-<li><p><strong>data</strong> (<em>array : default None</em>) – specifies the data to to be fit when the ParameterEstimationComposition is used for
-<a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>;  structure must conform to format of
-<strong>outcome_variables</strong> (see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">data</span></code></a> for additional information).</p></li>
-<li><p><strong>objective_function</strong> (<a class="reference internal" href="ObjectiveFunctions.html#psyneulink.core.components.functions.objectivefunctions.ObjectiveFunction" title="psyneulink.core.components.functions.objectivefunctions.ObjectiveFunction"><em>ObjectiveFunction</em></a><em>, </em><em>function</em><em> or </em><em>method</em>) – specifies the function used to evaluate the <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">net_outcome</span></code></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> when the ParameterEstimationComposition is used for
-<a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a> (see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a> for additional information).</p></li>
-<li><p><strong>optimization_function</strong> (<a class="reference internal" href="OptimizationFunctions.html#psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction" title="psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction"><em>OptimizationFunction</em></a><em>, </em><em>function</em><em> or </em><em>method</em>) – specifies the function used to evaluate the <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">fit to data</span></a>
-or <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">optimize</span></a> the parameters of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> according to a specified <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a>; the shape of its <a class="reference internal" href="Component.html#psyneulink.core.components.component.Component.variable" title="psyneulink.core.components.component.Component.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> of the
-<a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span> <span class="pre">(i.e.,</span> <span class="pre">its</span> <span class="pre">first</span> <span class="pre">positional</span> <span class="pre">argument)</span> <span class="pre">must</span> <span class="pre">be</span> <span class="pre">the</span> <span class="pre">same</span> <span class="pre">as</span> <span class="pre">an</span> <span class="pre">array</span> <span class="pre">containing</span> <span class="pre">the</span> <span class="pre">`value</span></code></a> of the OutputPort corresponding to each item specified in <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>.</p></li>
+<li><p><strong>parameters</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">dict</span></code>]</span>) – <p>specifies the <code class="xref any docutils literal notranslate"><span class="pre">parameters</span></code> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> to be estimated.  These are specified in a dict, in which the key
+of each entry specifies a parameter to estimate, and its value specifies its search space:</p>
+<ul>
+<li><p><code class="docutils literal notranslate"><span class="pre">{&quot;bounds&quot;:</span> <span class="pre">(lower,</span> <span class="pre">upper)}</span></code> searches continuously within the bounds.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">{&quot;bounds&quot;:</span> <span class="pre">(lower,</span> <span class="pre">upper),</span> <span class="pre">&quot;step&quot;:</span> <span class="pre">step}</span></code> specifies a grid starting at
+<code class="docutils literal notranslate"><span class="pre">lower</span></code>. The last grid point is the largest one no greater than <code class="docutils literal notranslate"><span class="pre">upper</span></code>.</p></li>
+<li><p><code class="docutils literal notranslate"><span class="pre">{&quot;values&quot;:</span> <span class="pre">[value,</span> <span class="pre">...]}</span></code> specifies exact numeric choices, including
+irregularly spaced choices. Optuna treats these as categorical choices.</p></li>
+</ul>
+<p>Bounds and values must be finite; a step must be positive. Currently, only the Optuna
+backend supports grids and exact choices; continuous solvers, including hierarchical fitting, reject them.
+Bare lists, arrays, and tuples are not accepted as search spaces. See
+<a class="reference internal" href="#pec-parameter-space-migration"><span class="std std-ref">Migrating Parameter Spaces</span></a> for migration from sample-array specifications.</p>
+</p></li>
+<li><p><strong>depends_on</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Mapping</span></code>]</span>) – A dictionary that specifies which parameters depend on a condition. The keys of the dictionary are the
+specified identically to the keys of the parameters dictionary. The values are a string that specifies a
+column in the data that the parameter depends on. The values of this column must be categorical. Each unique
+value will represent a condition and will result in a separate parameter being estimated for it. The number of
+unique values should be small because each unique value will result in a separate parameter being estimated.</p></li>
+<li><p><strong>outcome_variables</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Union</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">Mechanism</span></code>], <code class="xref py py-class docutils literal notranslate"><span class="pre">Mechanism</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">list</span></code>[<a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort" title="psyneulink.core.components.ports.outputport.OutputPort"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputPort</span></code></a>], <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort" title="psyneulink.core.components.ports.outputport.OutputPort"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputPort</span></code></a>, <code class="xref py py-obj docutils literal notranslate"><span class="pre">None</span></code>]</span>) – specifies the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.NodeRole.OUTPUT" title="psyneulink.core.compositions.composition.NodeRole.OUTPUT"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">OUTPUT</span></code></a> <a class="reference internal" href="Composition.html#composition-nodes"><span class="std std-ref">Nodes</span></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>, the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">values</span></code></a> of which are used to evaluate the
+fit of the different combinations of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values sampled. An
+important limitation of the PEC is that the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>
+must be a subset of the output ports of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>’s terminal <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a>.</p></li>
+<li><p><strong>model</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition" title="psyneulink.core.compositions.composition.Composition"><code class="xref py py-class docutils literal notranslate"><span class="pre">Composition</span></code></a>]</span>) – specifies an external <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> for which parameters are to be <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">fit to data</span></a> or <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">optimized</span></a>
+according to a specified <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a>.</p></li>
+<li><p><strong>data</strong> (<span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Optional</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">DataFrame</span></code>]</span>) – specifies the data to which the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>
+are fit in the estimation process.  They must be in a format that aligns with the specification of
+the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>. The parameter data should be a
+pandas DataFrame where each column corresponds to one of the
+<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>. If one of the outcome variables should be
+treated as a categorical variable (e.g. a decision value in a two-alternative forced choice task modeled by a
+DDM), then it should be specified as a pandas Categorical variable.</p></li>
+<li><p><strong>data_categorical_dims</strong> (<em>Union</em><em>[</em><em>Iterable</em><em>] </em><em>: default None</em>) – specifies the dimensions of the data that are categorical. If a list of boolean values is provided, it is
+assumed to be a mask for the categorical data dimensions and must have the same length as columns in data. If
+it is an iterable of integers, it is assumed to be a list of the categorical dimensions indices. If it is None,
+all data dimensions are assumed to be continuous. Alternatively, if data is a pandas DataFrame, then the columns
+which have Category dtype are assumed to be categorical.</p></li>
+<li><p><strong>objective_function</strong> (<a class="reference internal" href="ObjectiveFunctions.html#psyneulink.core.components.functions.objectivefunctions.ObjectiveFunction" title="psyneulink.core.components.functions.objectivefunctions.ObjectiveFunction"><em>ObjectiveFunction</em></a><em>, </em><em>function</em><em> or </em><em>method</em>) – specifies the function used by <strong>optimization_function</strong> (see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a> for additional information);  the shape of its <a class="reference internal" href="Component.html#psyneulink.core.components.component.Component.variable" title="psyneulink.core.components.component.Component.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> argument (i.e., its first positional argument) must be the same as an
+array containing the <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of the OutputPort corresponding to each item specified in
+<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a>.</p></li>
+<li><p><strong>optimization_function</strong> (<em>PECOptimizationFunction</em><em> or </em><em>str : default None</em>) – specifies the function used to search over the combinations of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values to be estimated. This is usually a <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code>,
+which supports SciPy differential evolution and Optuna sampler instances, sampler classes, or studies. Passing
+<code class="docutils literal notranslate"><span class="pre">&quot;differential_evolution&quot;</span></code> is a shorthand for <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction(method=&quot;differential_evolution&quot;)</span></code>.
+It may be omitted when <strong>data</strong> is specified and the composition is used only to score parameter values it is
+given, with <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.log_likelihood" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.log_likelihood"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">log_likelihood</span></code></a>; <code class="xref any docutils literal notranslate"><span class="pre">run</span></code> then raises, since there is no search to run.</p></li>
 <li><p><strong>num_estimates</strong> (<em>int : default 1</em>) – specifies the number of estimates made for a each combination of <a class="reference internal" href="#"><span class="doc">parameter</span></a>
 values (see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">num_estimates</span></code></a> for additional information);
 it is passed to the ParameterEstimationComposition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.controller" title="psyneulink.core.compositions.composition.Composition.controller"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">controller</span></code></a> to set its
-<a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.same_seed_for_all_allocations" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.same_seed_for_all_allocations"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">num_estimates</span></code></a> Parameter.</p></li>
-<li><p><strong>num_trials_per_estimate</strong> (<em>int : default None</em>) – specifies an exact number of trials to execute for each run of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> when estimating each combination of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> values (see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_trials_per_estimate" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_trials_per_estimate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">num_trials_per_estimate</span></code></a> for additional information).</p></li>
+<a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.num_estimates" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.num_estimates"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">num_estimates</span></code></a> Parameter.</p></li>
+<li><p><strong>num_trials_per_estimate</strong> (<em>int : default None</em>) – specifies an exact number of trials to execute for each run of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> when estimating each combination of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values (see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_trials_per_estimate" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_trials_per_estimate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">num_trials_per_estimate</span></code></a> for additional information).</p></li>
 <li><p><strong>initial_seed</strong> (<em>int : default None</em>) – specifies the seed used to initialize the random number generator at construction; it is passed to the
 ParameterEstimationComposition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.controller" title="psyneulink.core.compositions.composition.Composition.controller"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">controller</span></code></a> to set its <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.initial_seed" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.initial_seed"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">initial_seed</span></code></a> Parameter.</p></li>
 <li><p><strong>same_seed_for_all_parameter_combinations</strong> (<em>bool : default False</em>) – specifies whether the random number generator is re-initialized to the same value when estimating each
-combination of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> values; it is passed to the
+combination of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values; it is passed to the
 ParameterEstimationComposition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.controller" title="psyneulink.core.compositions.composition.Composition.controller"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">controller</span></code></a> to set its
 <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.same_seed_for_all_allocations" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.same_seed_for_all_allocations"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">same_seed_for_all_allocations</span></code></a> Parameter.</p></li>
+<li><p><strong>noise_stream_policy</strong> (<em>'independent'</em><em> or </em><em>'shared_seed' : default 'independent'</em>) – specifies whether different random Components receive distinct seeds within each estimate. The default
+avoids accidentally correlated noise when fitting models with multiple stochastic Components. Use
+‘shared_seed’ to reproduce the legacy behavior of broadcasting one seed to all Components. This is a
+constructor-only setting, passed to the controller’s <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.noise_stream_policy" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.noise_stream_policy"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">noise_stream_policy</span></code></a>. With <strong>same_seed_for_all_parameter_combinations=True</strong>,
+each Component reuses its own stream across parameter candidates under either policy.</p></li>
+<li><p><strong>distributed</strong> (<em>bool : default False</em>) – specifies whether to evaluate candidate parameterizations in parallel across a Dask cluster during fitting;
+forwarded to the <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code> (a <code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code> passed explicitly as
+<strong>optimization_function</strong> with its own <code class="docutils literal notranslate"><span class="pre">distributed</span></code> setting takes precedence). See
+<code class="docutils literal notranslate"><span class="pre">distributed</span></code> and <a class="reference internal" href="DistributedFitting.html#distributedfitting"><span class="std std-ref">Distributed Fitting</span></a> for details;
+requires the <code class="docutils literal notranslate"><span class="pre">psyneulink[dask]</span></code> extra and LLVM execution.</p></li>
+<li><p><strong>distributed_options</strong> (<em>Mapping : default None</em>) – specifies options for distributed fitting (used only when <strong>distributed</strong> is True); forwarded to the
+<code class="docutils literal notranslate"><span class="pre">PECOptimizationFunction</span></code>. Must include a <code class="docutils literal notranslate"><span class="pre">&quot;pec_factory&quot;</span></code> callable; see
+<code class="docutils literal notranslate"><span class="pre">distributed_options</span></code> and <a class="reference internal" href="DistributedFitting.html#distributedfitting"><span class="std std-ref">Distributed Fitting</span></a> for the full
+set of keys.</p></li>
+<li><p><strong>fit_method</strong> (<em>&quot;hierarchical&quot;</em><em> or </em><em>None : default None</em>) – specifies that <strong>data</strong> holds several participants’ trials stacked together and that they are to be fitted
+jointly, each participant’s estimate informed by the rest of the group, rather than one at a time. Requires
+<strong>hierarchical_options</strong> and a <code class="docutils literal notranslate"><span class="pre">&quot;pec_factory&quot;</span></code> in <strong>distributed_options</strong>, which builds a participant’s model
+and so declares what is fitted: <strong>parameters</strong>, <strong>outcome_variables</strong>, <strong>optimization_function</strong> and a model
+are taken from it rather than given here. See <a class="reference internal" href="HierarchicalFitting.html#hierarchicalfitting"><span class="std std-ref">Hierarchical Fitting</span></a>.</p></li>
+<li><p><strong>hierarchical_options</strong> (<em>Mapping : default None</em>) – specifies options for hierarchical fitting, and may be given only when <strong>fit_method</strong> is <code class="docutils literal notranslate"><span class="pre">&quot;hierarchical&quot;</span></code>.
+Must include a <code class="docutils literal notranslate"><span class="pre">&quot;subject_id&quot;</span></code> naming the column of <strong>data</strong> that identifies participants. <code class="docutils literal notranslate"><span class="pre">&quot;curvature&quot;</span></code>
+chooses whether each participant’s uncertainty is measured in all directions at once (<code class="docutils literal notranslate"><span class="pre">&quot;full&quot;</span></code>, the
+default) or one parameter at a time (<code class="docutils literal notranslate"><span class="pre">&quot;diagonal&quot;</span></code>); see <a class="reference internal" href="HierarchicalFitting.html#hierarchicalfitting"><span class="std std-ref">Hierarchical Fitting</span></a>
+for the full set of keys.</p></li>
+<li><p><strong>likelihood_estimator</strong> (<em>&quot;kde&quot;</em><em> or </em><em>&quot;neural&quot; : default &quot;kde&quot;</em>) – specifies how the likelihood of <strong>data</strong> is computed. <code class="docutils literal notranslate"><span class="pre">&quot;kde&quot;</span></code> simulates the model <strong>num_estimates</strong> times
+and estimates a density from the simulated outcomes. <code class="docutils literal notranslate"><span class="pre">&quot;neural&quot;</span></code> uses a density estimator trained
+beforehand on data simulated from the model, and requires <strong>likelihood_estimator_kwargs</strong>. See
+<a class="reference internal" href="NeuralLikelihood.html#neurallikelihood"><span class="std std-ref">Neural Likelihoods</span></a>.</p></li>
+<li><p><strong>likelihood_estimator_kwargs</strong> (<em>Mapping : default None</em>) – specifies options for the likelihood estimator (used only when <strong>likelihood_estimator</strong> is <code class="docutils literal notranslate"><span class="pre">&quot;neural&quot;</span></code>).
+Must include an <code class="docutils literal notranslate"><span class="pre">&quot;artifact&quot;</span></code>, either a trained <code class="xref py py-class docutils literal notranslate"><span class="pre">NeuralLikelihood</span></code> or the path to one saved with its
+<code class="docutils literal notranslate"><span class="pre">save()</span></code> method; see <a class="reference internal" href="NeuralLikelihood.html#neurallikelihood"><span class="std std-ref">Neural Likelihoods</span></a>.</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model">
-<span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">model</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="Link to this definition">¶</a></dt>
 <dd><p>identifies the <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> used for <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a> or
 <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>.  If the <strong>model</strong> argument of the
 ParameterEstimationComposition’s constructor is not specified, <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> returns the
 ParameterEstimationComposition itself.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition" title="psyneulink.core.compositions.composition.Composition">Composition</a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
-<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters">
-<span class="sig-name descname"><span class="pre">parameters</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="Permalink to this definition">¶</a></dt>
-<dd><p>determines the parameters of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> used for
-<a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a> or <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>
-(see <code class="xref any docutils literal notranslate"><span class="pre">control</span></code> for additional details).</p>
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.fit_parameters">
+<span class="sig-name descname"><span class="pre">fit_parameters</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.fit_parameters" title="Link to this definition">¶</a></dt>
+<dd><p>stores the <strong>parameters</strong> specification, mapping each <code class="docutils literal notranslate"><span class="pre">(parameter_name,</span> <span class="pre">mechanism)</span></code> to its
+continuous bounds, grid, or exact choices. See the <strong>parameters</strong> argument
+for the supported forms and optimizer-specific behavior.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
-<dd class="field-odd"><p>list[<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters">Parameters</a>]</p>
-</dd>
-</dl>
-</dd></dl>
-
-<dl class="py attribute">
-<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors">
-<span class="sig-name descname"><span class="pre">parameter_ranges_or_priors</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors" title="Permalink to this definition">¶</a></dt>
-<dd><p>determines the range of values evaluated for each <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a>.
-These are assigned as the <a class="reference internal" href="ControlSignal.html#psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal.allocation_samples" title="psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal.allocation_samples"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">allocation_samples</span></code></a> for the <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignal</span></a>
-assigned to the ParameterEstimationComposition’s <a class="reference internal" href="OptimizationControlMechanism.html"><span class="doc">OptimizationControlMechanism</span></a> corresponding to each of the
-specified <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameters</span></code></a>.</p>
-<dl class="field-list simple">
-<dt class="field-odd">Type</dt>
-<dd class="field-odd"><p>List[Union[Iterator, Function, ist or Value]</p>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables">
-<span class="sig-name descname"><span class="pre">outcome_variables</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">outcome_variables</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="Link to this definition">¶</a></dt>
 <dd><p>determines the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.NodeRole.OUTPUT" title="psyneulink.core.compositions.composition.NodeRole.OUTPUT"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">OUTPUT</span></code></a> <a class="reference internal" href="Composition.html#composition-nodes"><span class="std std-ref">Nodes</span></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>,
 the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">values</span></code></a> of which are either compared to the <strong>data</strong> when the
 ParameterEstimationComposition is used for <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>, or evaluated by the
 ParameterEstimationComposition’s <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimization_function</span></code></a>
 when it is used for <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>list[Composition Output Nodes]</p>
 </dd>
 </dl>
@@ -420,14 +642,14 @@ when it is used for <a class="reference internal" href="#parameterestimationcomp
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data">
-<span class="sig-name descname"><span class="pre">data</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">data</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data" title="Link to this definition">¶</a></dt>
 <dd><p>determines the data to be fit by the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> when the
 ParameterEstimationComposition is used for <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>.
 These must be structured in form that aligns with the specified <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">outcome_variables</span></code></a> (see <a class="reference internal" href="#parameterestimationcomposition-data"><span class="std std-ref">data</span></a> for additional details). The data are passed to the optimizer
 used by <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimization_function</span></code></a>.  Returns
 None if the model is being used for <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>array</p>
 </dd>
 </dl>
@@ -435,14 +657,13 @@ None if the model is being used for <a class="reference internal" href="#paramet
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function">
-<span class="sig-name descname"><span class="pre">objective_function</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="Permalink to this definition">¶</a></dt>
-<dd><p>determines the function used to evaluate the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.results" title="psyneulink.core.compositions.composition.Composition.results"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">results</span></code></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> under each set of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> values when the ParameterEstimationComposition is used for
-<a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>.  It is passed to the ParameterEstimationComposition’s
-<a class="reference internal" href="OptimizationControlMechanism.html"><span class="doc">OptimizationControlMechanism</span></a> as the function of its <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a>, that is used to compute the <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">net_outcome</span></code></a> for of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> each time it is
+<span class="sig-name descname"><span class="pre">objective_function</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="Link to this definition">¶</a></dt>
+<dd><p>determines the function used to evaluate the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.results" title="psyneulink.core.compositions.composition.Composition.results"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">results</span></code></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> under each set of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values.  It is passed to the ParameterEstimationComposition’s
+<a class="reference internal" href="OptimizationControlMechanism.html"><span class="doc">OptimizationControlMechanism</span></a> as the function of its <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a>, that is used to compute the <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">net_outcome</span></code></a> for the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> each time it is
 <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.run" title="psyneulink.core.compositions.composition.Composition.run"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">run</span></code></a> (see <a class="reference internal" href="#parameterestimationcomposition-objective-function"><span class="std std-ref">objective_function</span></a>
 for additional details).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="ObjectiveFunctions.html#psyneulink.core.components.functions.objectivefunctions.ObjectiveFunction" title="psyneulink.core.components.functions.objectivefunctions.ObjectiveFunction">ObjectiveFunction</a>, function or method</p>
 </dd>
 </dl>
@@ -450,16 +671,16 @@ for additional details).</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function">
-<span class="sig-name descname"><span class="pre">optimization_function</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">optimization_function</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function" title="Link to this definition">¶</a></dt>
 <dd><p>determines the function used to estimate the parameters of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>
 that either best fit the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">data</span></code></a> when the ParameterEstimationComposition
 is used for <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>, or that achieve some maximum or minimum value of
-the the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimization_function</span></code></a> when the
+the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a> when the
 ParameterEstimationComposition is used for <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>.  This is assigned as
 the <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.function" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of the ParameterEstimationComposition’s
 <a class="reference internal" href="OptimizationControlMechanism.html"><span class="doc">OptimizationControlMechanism</span></a>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="OptimizationFunctions.html#psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction" title="psyneulink.core.components.functions.optimizationfunctions.OptimizationFunction">OptimizationFunction</a></p>
 </dd>
 </dl>
@@ -467,12 +688,12 @@ the <a class="reference internal" href="OptimizationControlMechanism.html#psyneu
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates">
-<span class="sig-name descname"><span class="pre">num_estimates</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">num_estimates</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates" title="Link to this definition">¶</a></dt>
 <dd><p>determines the number of estimates of the <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">net_outcome</span></code></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> (i.e., number of calls to its <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.evaluate" title="psyneulink.core.compositions.composition.Composition.evaluate"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">evaluate</span></code></a>
-method) for a given combination of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> values (i.e.,
+method) for a given combination of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values (i.e.,
 <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.control_allocation" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a>) evaluated.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>int</p>
 </dd>
 </dl>
@@ -480,7 +701,7 @@ method) for a given combination of <a class="reference internal" href="#psyneuli
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_trials_per_estimate">
-<span class="sig-name descname"><span class="pre">num_trials_per_estimate</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_trials_per_estimate" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">num_trials_per_estimate</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_trials_per_estimate" title="Link to this definition">¶</a></dt>
 <dd><p>imposes an exact number of trials to be executed in each run of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>
 used to evaluate its <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">net_outcome</span></code></a> by a call to its
 OptimizationControlMechanism’s <a class="reference internal" href="OptimizationControlMechanism.html#id0" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.evaluate_agent_rep"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">evaluate_agent_rep</span></code></a> method.
@@ -488,8 +709,17 @@ If it is None (the default), then either the number of <strong>inputs</strong> o
 the ParameterEstimationComposition’s <code class="xref any docutils literal notranslate"><span class="pre">run</span></code> method used to determine the
 number of trials executed (see <a class="reference internal" href="Composition.html#composition-execution-num-trials"><span class="std std-ref">number of trials</span></a> for additional
 information).</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>The <strong>num_trials_per_estimate</strong> is distinct from the <strong>num_trials</strong> argument of the
+ParameterEstimationComposition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.run" title="psyneulink.core.compositions.composition.Composition.run"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">run</span></code></a> method.  The latter determines how many full fits
+of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> are carried out (that is, how many times the
+ParameterEstimationComposition <em>itself</em> is run), whereas <strong>num_trials_per_estimate</strong> determines how many
+trials are run for a given combination of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values
+<em>within</em> each fit.</p>
+</div>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>int or None</p>
 </dd>
 </dl>
@@ -497,12 +727,12 @@ information).</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.initial_seed">
-<span class="sig-name descname"><span class="pre">initial_seed</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.initial_seed" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">initial_seed</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.initial_seed" title="Link to this definition">¶</a></dt>
 <dd><p>contains the seed used to initialize the random number generator at construction, that is stored on the
 ParameterEstimationComposition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.controller" title="psyneulink.core.compositions.composition.Composition.controller"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">controller</span></code></a>, and setting it sets the value
 of that Parameter (see <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.initial_seed" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.initial_seed"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">initial_seed</span></code></a> for additional details).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>int or None</p>
 </dd>
 </dl>
@@ -510,54 +740,72 @@ of that Parameter (see <a class="reference internal" href="OptimizationControlMe
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.same_seed_for_all_parameter_combinations">
-<span class="sig-name descname"><span class="pre">same_seed_for_all_parameter_combinations</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.same_seed_for_all_parameter_combinations" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">same_seed_for_all_parameter_combinations</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.same_seed_for_all_parameter_combinations" title="Link to this definition">¶</a></dt>
 <dd><p>contains the setting for determining whether the random number generator used to select seeds for each
-estimate of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>'s <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">net_outcome</span></code></a> is re-initialized to the same value for each combination of <a class="reference internal" href="#"><span class="doc">parameter</span></a> values evaluated.  Its values is stored on the
+estimate of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a>'s <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.net_outcome"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">net_outcome</span></code></a> is re-initialized to the same value for each combination of <a class="reference internal" href="#"><span class="doc">parameter</span></a> values evaluated. Its value is stored on the
 ParameterEstimationComposition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.controller" title="psyneulink.core.compositions.composition.Composition.controller"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">controller</span></code></a>, and setting it sets the value
 of that Parameter (see <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.same_seed_for_all_allocations" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.same_seed_for_all_allocations"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">same_seed_for_all_allocations</span></code></a> for additional details).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>bool</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.noise_stream_policy">
+<span class="sig-name descname"><span class="pre">noise_stream_policy</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.noise_stream_policy" title="Link to this definition">¶</a></dt>
+<dd><p>contains the controller’s seed assignment policy (see <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.noise_stream_policy" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.noise_stream_policy"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">noise_stream_policy</span></code></a>). Independent streams are the PEC default; this changes
+seeded results for models with multiple random Components compared with the legacy ‘shared_seed’ policy.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>‘independent’ or ‘shared_seed’</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values">
-<span class="sig-name descname"><span class="pre">optimized_parameter_values</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="Permalink to this definition">¶</a></dt>
-<dd><p>contains the values of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameters</span></code></a> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> that best fit the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">data</span></code></a> when
+<span class="sig-name descname"><span class="pre">optimized_parameter_values</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="Link to this definition">¶</a></dt>
+<dd><p>contains the values of the <code class="xref any docutils literal notranslate"><span class="pre">parameters</span></code> of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> that best fit the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">data</span></code></a> when
 the ParameterEstimationComposition is used for <a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>,
 or that optimize performance of the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> according to the
-<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimization_function</span></code></a> when the
-ParameterEstimationComposition is used for <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>.  If <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span> <span class="pre">values</span></code></a> are specified as ranges of values, then
-each item of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimized_parameter_values</span></code></a> is the optimized value of the corresponding <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code>. If <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span> <span class="pre">values</span></code></a> are specified as priors, then each item of
-<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimized_parameter_values</span></code></a> is an array containing the values of the corresponding <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> the distribution of which were determined to be optimal.</p>
+<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_function</span></code></a> when the
+ParameterEstimationComposition is used for <a class="reference internal" href="#parameterestimationcomposition-optimization"><span class="std std-ref">Parameter Optimization</span></a>.
+Maps fitted parameter names to their optimized values; condition-dependent parameters have a
+separate entry for each condition level.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
-<dd class="field-odd"><p>list</p>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>dict</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimal_value">
+<span class="sig-name descname"><span class="pre">optimal_value</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimal_value" title="Link to this definition">¶</a></dt>
+<dd><p>contains the results returned by execution of <a class="reference internal" href="OptimizationControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.agent_rep" title="psyneulink.core.components.mechanisms.modulatory.control.optimizationcontrolmechanism.OptimizationControlMechanism.agent_rep"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">agent_rep</span></code></a> for the
+parameter values in <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimized_parameter_values</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results">
-<span class="sig-name descname"><span class="pre">results</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">results</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results" title="Link to this definition">¶</a></dt>
 <dd><p>contains the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.output_values" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.output_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">output_values</span></code></a> of the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.NodeRole.OUTPUT" title="psyneulink.core.compositions.composition.NodeRole.OUTPUT"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">OUTPUT</span></code></a> <a class="reference internal" href="Composition.html#composition-nodes"><span class="std std-ref">Nodes</span></a>
 in the <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">model</span></code></a> for every <a class="reference internal" href="Time.html#psyneulink.core.scheduling.time.TimeScale.TRIAL" title="psyneulink.core.scheduling.time.TimeScale.TRIAL"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">TRIAL</span></code></a> executed (see
 <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.results" title="psyneulink.core.compositions.composition.Composition.results"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">Composition.results</span></code></a> for more details). If the ParameterEstimationComposition is used for
-<a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>, and <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span> <span class="pre">values</span></code></a> are specified as ranges of values, then
+<a class="reference internal" href="#parameterestimationcomposition-data-fitting"><span class="std std-ref">Data Fitting</span></a>, then
 each item of <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.results" title="psyneulink.core.compositions.composition.Composition.results"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">results</span></code></a> is an array of <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.output_values" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.output_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">output_values</span></code></a>
 (sampled over <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">num_estimates</span></code></a>) obtained for the single
-optimized combination of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> values contained in the
-corresponding item of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimized_parameter_values</span></code></a>.
-If <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameter_ranges_or_priors"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span> <span class="pre">values</span></code></a> are specified as priors,
-then each item of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">results</span></code></a> is an array of <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.output_values" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.output_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">output_values</span></code></a> (sampled over
-<a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">num_estimates</span></code></a>), each of which corresponds to a combination
-of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> values that were used to generate those results;
-it is the <em>distribution</em> of those <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameter</span></code></a> values that were
-found to best fit the data.</p>
+optimized combination of <code class="xref any docutils literal notranslate"><span class="pre">parameter</span></code> values contained in the
+corresponding item of <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">optimized_parameter_values</span></code></a>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>list[list[list]]</p>
 </dd>
 </dl>
@@ -565,16 +813,16 @@ found to best fit the data.</p>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters">
-<em class="property"><span class="pre">class</span> </em><span class="sig-name descname"><span class="pre">Parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">owner</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">Parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">owner</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">parent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters" title="Link to this definition">¶</a></dt>
 <dd><dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters.initial_seed">
-<span class="sig-name descname"><span class="pre">initial_seed</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters.initial_seed" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">initial_seed</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters.initial_seed" title="Link to this definition">¶</a></dt>
 <dd><p>see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.initial_seed" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.initial_seed"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">input_specification</span></code></a></p>
 <dl class="field-list simple">
-<dt class="field-odd">Default value</dt>
+<dt class="field-odd">Default value<span class="colon">:</span></dt>
 <dd class="field-odd"><p>None</p>
 </dd>
-<dt class="field-even">Type</dt>
+<dt class="field-even">Type<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">int</span></code></p>
 </dd>
 </dl>
@@ -582,13 +830,13 @@ found to best fit the data.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters.same_seed_for_all_parameter_combinations">
-<span class="sig-name descname"><span class="pre">same_seed_for_all_parameter_combinations</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters.same_seed_for_all_parameter_combinations" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">same_seed_for_all_parameter_combinations</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters.same_seed_for_all_parameter_combinations" title="Link to this definition">¶</a></dt>
 <dd><p>see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.same_seed_for_all_parameter_combinations" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.same_seed_for_all_parameter_combinations"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">input_specification</span></code></a></p>
 <dl class="field-list simple">
-<dt class="field-odd">Default value</dt>
+<dt class="field-odd">Default value<span class="colon">:</span></dt>
 <dd class="field-odd"><p>False</p>
 </dd>
-<dt class="field-even">Type</dt>
+<dt class="field-even">Type<span class="colon">:</span></dt>
 <dd class="field-even"><p><code class="docutils literal notranslate"><span class="pre">bool</span></code></p>
 </dd>
 </dl>
@@ -596,7 +844,125 @@ found to best fit the data.</p>
 
 </dd></dl>
 
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._HIERARCHICAL_SOLVER_SETTINGS">
+<span class="sig-name descname"><span class="pre">_HIERARCHICAL_SOLVER_SETTINGS</span></span><em class="property"><span class="w"> </span><span class="p"><span class="pre">=</span></span><span class="w"> </span><span class="pre">('curvature',</span> <span class="pre">'max_iterations',</span> <span class="pre">'tol',</span> <span class="pre">'variance_floor',</span> <span class="pre">'hessian_step',</span> <span class="pre">'estep_method',</span> <span class="pre">'estep_options')</span></em><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._HIERARCHICAL_SOLVER_SETTINGS" title="Link to this definition">¶</a></dt>
+<dd><p>The solver settings <code class="xref any docutils literal notranslate"><span class="pre">hierarchical_options</span></code> carries, each a <a class="reference internal" href="Parameters.html#psyneulink.core.globals.parameters.Parameter" title="psyneulink.core.globals.parameters.Parameter"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Parameter</span></code></a> that holds its own
+default.  <code class="xref any docutils literal notranslate"><span class="pre">subject_id</span></code> is not among them: it says how <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">data</span></code></a> is divided, which is settled
+when the composition is built (see <a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._setup_hierarchical" title="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._setup_hierarchical"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">_setup_hierarchical</span></code></a>).</p>
 </dd></dl>
+
+<dl class="py property">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.scores_by_simulation">
+<em class="property"><span class="k"><span class="pre">property</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">scores_by_simulation</span></span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.scores_by_simulation" title="Link to this definition">¶</a></dt>
+<dd><p>Whether the likelihood is computed by simulating the model, rather than by a trained estimator.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._validate_likelihood_estimator">
+<span class="sig-name descname"><span class="pre">_validate_likelihood_estimator</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._validate_likelihood_estimator" title="Link to this definition">¶</a></dt>
+<dd><p>Check the likelihood settings before anything is built from them.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._split_hierarchical_options">
+<em class="property"><span class="k"><span class="pre">classmethod</span></span><span class="w"> </span></em><span class="sig-name descname"><span class="pre">_split_hierarchical_options</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">hierarchical_options</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._split_hierarchical_options" title="Link to this definition">¶</a></dt>
+<dd><p>Separate the solver settings from the rest, rejecting anything unrecognised.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._hierarchical_settings">
+<span class="sig-name descname"><span class="pre">_hierarchical_settings</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._hierarchical_settings" title="Link to this definition">¶</a></dt>
+<dd><p>The solver settings as ordinary values, read from the Parameters as they stand now.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._setup_hierarchical">
+<span class="sig-name descname"><span class="pre">_setup_hierarchical</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">likelihood_include_mask</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._setup_hierarchical" title="Link to this definition">¶</a></dt>
+<dd><p>Divide the data by participant and check the fit was configured coherently.</p>
+<p>The solver settings are Parameters and were validated on their way in; what is left here
+is the data configuration, which is settled once because the split depends on it.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._resolve_pec_factory">
+<span class="sig-name descname"><span class="pre">_resolve_pec_factory</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._resolve_pec_factory" title="Link to this definition">¶</a></dt>
+<dd><p>Return the factory that builds one participant’s model, or raise.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._run_hierarchical">
+<span class="sig-name descname"><span class="pre">_run_hierarchical</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._run_hierarchical" title="Link to this definition">¶</a></dt>
+<dd><p>Fit every participant jointly and record the result on <code class="xref any docutils literal notranslate"><span class="pre">fit_results</span></code>.</p>
+<p>The settings are read once here, so a fit is run against the values in force when it
+started and both execution paths are given the same ones.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._validate_data">
+<span class="sig-name descname"><span class="pre">_validate_data</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._validate_data" title="Link to this definition">¶</a></dt>
+<dd><p>Check if user supplied data to fit is valid for data fitting mode.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._load_neural_likelihood">
+<span class="sig-name descname"><span class="pre">_load_neural_likelihood</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._load_neural_likelihood" title="Link to this definition">¶</a></dt>
+<dd><p>Load the trained estimator, and check it against this model and its data.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._score_with_neural_likelihood">
+<span class="sig-name descname"><span class="pre">_score_with_neural_likelihood</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._score_with_neural_likelihood" title="Link to this definition">¶</a></dt>
+<dd><p>Give the optimization function the log-likelihood of the data under the estimator.</p>
+<p>It is set again on each call, whose inputs give the trials’ features.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.log_likelihood">
+<span class="sig-name descname"><span class="pre">log_likelihood</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="o"><span class="pre">*</span></span><span class="n"><span class="pre">args</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">inputs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">return_sim_data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">False</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.log_likelihood" title="Link to this definition">¶</a></dt>
+<dd><p>Compute the log-likelihood of the data given the specified parameters of the model.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>*args</strong> – Positional args, one for each paramter of the model. These must correspond directly to the parameters that
+have been specified in the <a class="reference internal" href="Component.html#psyneulink.core.components.component.Component.parameters" title="psyneulink.core.components.component.Component.parameters"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">parameters</span></code></a> argument of the constructor.</p></li>
+<li><p><strong>return_sim_data</strong> (<em>bool</em>) – If True, return a tuple containing the log-likelihood and the simulated data used to compute it.</p></li>
+</ul>
+</dd>
+<dt class="field-even">Return type<span class="colon">:</span></dt>
+<dd class="field-even"><p><span class="sphinx_autodoc_typehints-type"><code class="xref py py-data docutils literal notranslate"><span class="pre">Union</span></code>[<code class="xref py py-class docutils literal notranslate"><span class="pre">float</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">tuple</span></code>]</span></p>
+</dd>
+<dt class="field-odd">Returns<span class="colon">:</span></dt>
+<dd class="field-odd"><p><ul class="simple">
+<li><p><em>The sum of the log-likelihoods of the data given the specified parameters of the model, or</em></p></li>
+<li><p><code class="xref any docutils literal notranslate"><span class="pre">(log_likelihood,</span> <span class="pre">sim_data)</span></code> when <code class="xref any docutils literal notranslate"><span class="pre">return_sim_data</span></code> is True.</p></li>
+</ul>
+</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._prepare_pec_inputs_for_simulation">
+<span class="sig-name descname"><span class="pre">_prepare_pec_inputs_for_simulation</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">inputs</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._prepare_pec_inputs_for_simulation" title="Link to this definition">¶</a></dt>
+<dd><p>Normalize, cache, and assign inputs used by PEC optimization and likelihood simulations.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._complete_init_of_partially_initialized_nodes">
+<span class="sig-name descname"><span class="pre">_complete_init_of_partially_initialized_nodes</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._complete_init_of_partially_initialized_nodes" title="Link to this definition">¶</a></dt>
+<dd><dl class="simple">
+<dt>Attempt to complete initialization of aux_components for any nodes with</dt><dd><p>aux_components that were not previously compatible with Composition</p>
+</dd>
+</dl>
+</dd></dl>
+
+</dd></dl>
+
+<dl class="py exception">
+<dt class="sig sig-object py" id="psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationCompositionError">
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.compositions.parameterestimationcomposition.</span></span><span class="sig-name descname"><span class="pre">ParameterEstimationCompositionError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationCompositionError" title="Link to this definition">¶</a></dt>
+<dd></dd></dl>
 
 </section>
 </section>
@@ -609,7 +975,7 @@ found to best fit the data.</p>
   
     <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
       
-        <a href="Subystems.html" class="btn btn-neutral float-right" title="Subsystems" accesskey="n" rel="next">Next <img src="_static/images/chevron-right-orange.svg" class="next-page"></a>
+        <a href="DistributedFitting.html" class="btn btn-neutral float-right" title="Distributed Fitting" accesskey="n" rel="next">Next <img src="_static/images/chevron-right-orange.svg" class="next-page"></a>
       
       
         <a href="OptimizationControlMechanism.html" class="btn btn-neutral" title="OptimizationControlMechanism" accesskey="p" rel="prev"><img src="_static/images/chevron-right-orange.svg" class="previous-page"> Previous</a>
@@ -645,12 +1011,59 @@ found to best fit the data.</p>
             <div class="psyneulink-side-scroll" id="psyneulink-side-scroll-right">
               <ul>
 <li><a class="reference internal" href="#">ParameterEstimationComposition</a><ul>
+<li><a class="reference internal" href="#migrating-parameter-spaces">Migrating Parameter Spaces</a><ul>
 <li><a class="reference internal" href="#contents">Contents</a></li>
 <li><a class="reference internal" href="#overview">Overview</a></li>
 <li><a class="reference internal" href="#data-fitting">Data Fitting</a></li>
 <li><a class="reference internal" href="#parameter-optimization">Parameter Optimization</a></li>
 <li><a class="reference internal" href="#supported-optimizers">Supported Optimizers</a></li>
+<li><a class="reference internal" href="#usage-examples">Usage Examples</a></li>
+<li><a class="reference internal" href="#structure">Structure</a></li>
 <li><a class="reference internal" href="#class-reference">Class Reference</a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.FitMethod"><code class="docutils literal notranslate"><span class="pre">FitMethod</span></code></a><ul>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.FitMethod.HIERARCHICAL"><code class="docutils literal notranslate"><span class="pre">FitMethod.HIERARCHICAL</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.FitMethod._generate_next_value_"><code class="docutils literal notranslate"><span class="pre">FitMethod._generate_next_value_()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition</span></code></a><ul>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.model"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.model</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.fit_parameters"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.fit_parameters</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.outcome_variables"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.outcome_variables</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.data"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.data</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.objective_function"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.objective_function</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimization_function"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.optimization_function</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_estimates"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.num_estimates</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.num_trials_per_estimate"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.num_trials_per_estimate</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.initial_seed"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.initial_seed</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.same_seed_for_all_parameter_combinations"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.same_seed_for_all_parameter_combinations</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.noise_stream_policy"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.noise_stream_policy</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimized_parameter_values"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.optimized_parameter_values</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.optimal_value"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.optimal_value</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.results"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.results</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.Parameters</span></code></a><ul>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters.initial_seed"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.Parameters.initial_seed</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.Parameters.same_seed_for_all_parameter_combinations"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.Parameters.same_seed_for_all_parameter_combinations</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._HIERARCHICAL_SOLVER_SETTINGS"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._HIERARCHICAL_SOLVER_SETTINGS</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.scores_by_simulation"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.scores_by_simulation</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._validate_likelihood_estimator"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._validate_likelihood_estimator()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._split_hierarchical_options"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._split_hierarchical_options()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._hierarchical_settings"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._hierarchical_settings()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._setup_hierarchical"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._setup_hierarchical()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._resolve_pec_factory"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._resolve_pec_factory()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._run_hierarchical"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._run_hierarchical()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._validate_data"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._validate_data()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._load_neural_likelihood"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._load_neural_likelihood()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._score_with_neural_likelihood"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._score_with_neural_likelihood()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition.log_likelihood"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition.log_likelihood()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._prepare_pec_inputs_for_simulation"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._prepare_pec_inputs_for_simulation()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationComposition._complete_init_of_partially_initialized_nodes"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationComposition._complete_init_of_partially_initialized_nodes()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psyneulink.core.compositions.parameterestimationcomposition.ParameterEstimationCompositionError"><code class="docutils literal notranslate"><span class="pre">ParameterEstimationCompositionError</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -668,10 +1081,11 @@ found to best fit the data.</p>
 
      
        <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
-         <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-         <script src="_static/jquery.js"></script>
-         <script src="_static/underscore.js"></script>
-         <script src="_static/doctools.js"></script>
+         <script src="_static/jquery.js?v=5d32c60e"></script>
+         <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+         <script src="_static/documentation_options.js?v=69462f6e"></script>
+         <script src="_static/doctools.js?v=9bcbadda"></script>
+         <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
      
 
   

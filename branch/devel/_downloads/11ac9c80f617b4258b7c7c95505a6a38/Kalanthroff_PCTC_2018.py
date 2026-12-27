@@ -1,12 +1,19 @@
 import argparse
+from pathlib import Path
 
 import numpy as np
 import psyneulink as pnl
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--no-plot', action='store_false', help='Disable plotting', dest='enable_plot')
-parser.add_argument('--threshold', type=float, help='Termination threshold for response output (default: %(default)f)', default=0.70)
-parser.add_argument('--settle-trials', type=int, help='Number of trials for composition to initialize and settle (default: %(default)d)', default=200)
+parser.add_argument(
+    '--output-dir',
+    type=Path,
+    help='Directory for exported images, if plotting enabled (default: %%(default)s)',
+    default=Path.cwd(),
+)
+parser.add_argument('--threshold', type=float, help='Termination threshold for response output (default: %%(default)f)', default=0.70)
+parser.add_argument('--settle-trials', type=int, help='Number of trials for composition to initialize and settle (default: %%(default)d)', default=200)
 args = parser.parse_args()
 
 # Implements the Kalanthroff, Davelaar, Henik, Goldfarb & Usher model: Task Conflict and Proactive Control:
@@ -28,25 +35,25 @@ settle = args.settle_trials    # Number of trials until Composition settles
 # Create mechanisms ---------------------------------------------------------------------------------------------------
 # 4 Input layers for color, word, task & bias
 colors_input_layer = pnl.TransferMechanism(
-    size=2,
+    input_shapes=2,
     function=pnl.Linear,
     name='COLORS_INPUT'
 )
 
 words_input_layer = pnl.TransferMechanism(
-    size=2,
+    input_shapes=2,
     function=pnl.Linear,
     name='WORDS_INPUT'
 )
 
 task_input_layer = pnl.TransferMechanism(
-    size=2,
+    input_shapes=2,
     function=pnl.Linear,
     name='PROACTIVE_CONTROL'
 )
 
 bias_input = pnl.TransferMechanism(
-    size=2,
+    input_shapes=2,
     function=pnl.Linear,
     name='BIAS'
 )
@@ -72,7 +79,7 @@ def my_conflict_function(variable):
 
 # Create color feature layer, word feature layer, task demand layer and response layer
 color_feature_layer = pnl.RecurrentTransferMechanism(
-    size=2,                     # Define unit size
+    input_shapes=2,                     # Define unit size
     function=pnl.Logistic(gain=4, x_0=1),       # to 4 & bias to 1
     integrator_mode=True,       # Set IntegratorFunction mode to True
     integration_rate=Lambda,    # smoothing factor ==  integration rate
@@ -86,7 +93,7 @@ color_feature_layer = pnl.RecurrentTransferMechanism(
 
 # The word_feature_layer is set up as the color_feature_layer
 word_feature_layer = pnl.RecurrentTransferMechanism(
-    size=2,                     # Define unit size
+    input_shapes=2,                     # Define unit size
     function=pnl.Logistic(gain=4, x_0=1),            # to 4 & bias to 1
     integrator_mode=True,   # Set IntegratorFunction mode to True
     integration_rate=Lambda,  # smoothing factor ==  integration rate
@@ -101,7 +108,7 @@ word_feature_layer = pnl.RecurrentTransferMechanism(
 
 # The response_layer is set up as the color_feature_layer & the word_feature_layer
 response_layer = pnl.RecurrentTransferMechanism(
-    size=2,                         # Define unit size
+    input_shapes=2,                         # Define unit size
     function=pnl.Logistic(gain=4, x_0=1),           # to 4 & bias to 1
     integrator_mode=True,           # Set IntegratorFunction mode to True
     integration_rate=Lambda,        # smoothing factor ==  integration rate
@@ -117,7 +124,7 @@ response_layer = pnl.RecurrentTransferMechanism(
 # The task_demand_layer is set up as the color_feature_layer but with a different python function on it's OutputPort
 # and a differnet inhibition weight on the hetero
 task_demand_layer = pnl.RecurrentTransferMechanism(
-    size=2,                      # Define unit size
+    input_shapes=2,                      # Define unit size
     function=pnl.Logistic(gain=4, x_0=1),            # to 4 & bias to 1
     integrator_mode=True,   # Set IntegratorFunction mode to True
     integration_rate=Lambda,  # smoothing factor ==  integration rate
@@ -386,7 +393,7 @@ word_input_weights.parameters.matrix.set(
 )
 
 neutral_input = trial_dict(1.0, 0.0, 0.0, 0.0, pc, 0.0, bias)  # create neutral stimuli input
-# run Compositoin to settle for 200 trials with neutral stimuli input
+# run Composition to settle for 200 trials with neutral stimuli input
 PCTC.run(inputs=initialize_input, num_trials=settle)
 
 color_input_weights.parameters.matrix.set(
@@ -554,4 +561,6 @@ if args.enable_plot:
     axes[2, 3].plot(www_incong[settle:, 0], 'b')
     axes[2, 3].plot(www_incong[settle:, 1], 'g')
 
-    plt.show(block=not pnl._called_from_pytest)
+    plt_fname = Path(__file__).with_suffix('').name
+    plt.savefig(args.output_dir.joinpath(plt_fname).with_suffix('.png'))
+    plt.show()

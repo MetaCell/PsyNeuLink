@@ -6,11 +6,11 @@
 <!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
 <head>
   <meta charset="utf-8">
-  <meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>Locus Coeruleus and Attentional Blink (Nieuwenhuis, et al, 2005) &mdash; PsyNeuLink 0+untagged.16.gc7c172b documentation</title>
+  <title>Locus Coeruleus and Attentional Blink (Nieuwenhuis, et al, 2005) &mdash; PsyNeuLink 0.9.0.0+3379.g561654c4a documentation</title>
   
 
   
@@ -32,7 +32,9 @@
   <link rel="stylesheet" href="_static/css/theme.css" type="text/css" />
   <link rel="stylesheet" href="_static/css/custom.css" type="text/css" />
     <link rel="index" title="Index" href="genindex.html" />
-    <link rel="search" title="Search" href="search.html" /> 
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="next" title="Proactive Control &amp; Task Control: A Stroop Model (Kalanthroff et al., 2018)" href="PCTC_model.html" />
+    <link rel="prev" title="Dopamine and Temporal Differences Learning (Montague, Dayan &amp; Sejnowski, 1996)" href="MontagueModel.html" /> 
 
   
   <script src="_static/js/modernizr.min.js"></script>
@@ -99,7 +101,7 @@
               
               
                 <div class="version">
-                  0+untagged.16.gc7c172b
+                  0.9.0.0+3379
                 </div>
               
             
@@ -126,12 +128,12 @@
               
             
             
-              <ul>
+              <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="index.html">Welcome to PsyNeuLink </a></li>
 <li class="toctree-l1"><a class="reference internal" href="BasicsAndPrimer.html">Basics and Primer</a></li>
 <li class="toctree-l1"><a class="reference internal" href="QuickReference.html">Quick Reference</a></li>
 <li class="toctree-l1"><a class="reference internal" href="Core.html">Core</a></li>
-<li class="toctree-l1"><a class="reference internal" href="Library.html">Library</a></li>
+<li class="toctree-l1 current"><a class="reference internal" href="Library.html">Library</a></li>
 <li class="toctree-l1"><a class="reference internal" href="ContributorsGuide.html">Contributors Guide</a></li>
 </ul>
 
@@ -174,6 +176,10 @@
       </li>
 
         
+          <li><a href="Library.html">Library</a> &gt;</li>
+        
+          <li><a href="Models.html">Models</a> &gt;</li>
+        
       <li>Locus Coeruleus and Attentional Blink (Nieuwenhuis, et al, 2005)</li>
     
   </ul>
@@ -198,10 +204,10 @@
              <article itemprop="articleBody" id="psyneulink-article" class="psyneulink-article">
               
   <section id="locus-coeruleus-and-attentional-blink-nieuwenhuis-et-al-2005">
-<h1>Locus Coeruleus and Attentional Blink (Nieuwenhuis, et al, 2005)<a class="headerlink" href="#locus-coeruleus-and-attentional-blink-nieuwenhuis-et-al-2005" title="Permalink to this headline">¶</a></h1>
+<h1>Locus Coeruleus and Attentional Blink (Nieuwenhuis, et al, 2005)<a class="headerlink" href="#locus-coeruleus-and-attentional-blink-nieuwenhuis-et-al-2005" title="Link to this heading">¶</a></h1>
 <p><a class="reference external" href="https://research.vu.nl/ws/files/2063874/Nieuwenhuis%20Journal%20of%20Experimental%20Psychology%20-%20General%20134(3)-2005%20u.pdf">“The Role of the Locus Coeruleus in Mediating the Attentional Blink: A Neurocomputational Theory”</a></p>
 <section id="overview">
-<h2>Overview<a class="headerlink" href="#overview" title="Permalink to this headline">¶</a></h2>
+<h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p>This model implements a hypothesis concerning the role of the <a class="reference external" href="http://www.scholarpedia.org/article/Locus_coeruleus">locus coeruleus (LC)</a> in mediating the <a class="reference external" href="http://www.scholarpedia.org/article/Attentional_blink">attentional blink</a>. The attentional blink refers to the temporary impairment
 in perceiving the second of two targets presented in close temporal proximity.</p>
 <p>In the <a class="reference external" href="http://www.scholarpedia.org/article/Attentional_blink">attentional blink paradigm</a>, each trial consists of a
@@ -226,31 +232,34 @@ depends on:</p>
 corresponding to the conditions reported in Figure 3 of Nieuwenhuis et al. (2005; averaged over 1000 executions with
 noise).</p>
 <figure class="align-left" id="nieuwenhuis2005-psyneulink-fig" style="width: 45%">
-<img alt="Nieuwenhuis et al. 2005 plot produced by PsyNeuLink" src="_images/Nieuwenhuis2005_psyneulink.svg" /></figure>
+<img alt="Nieuwenhuis et al. 2005 plot produced by PsyNeuLink" src="_images/Nieuwenhuis2005_psyneulink.svg" />
+</figure>
 <figure class="align-left" id="nieuwenhuis2005-matlab-fig" style="width: 45%">
-<img alt="Nieuwenhuis et al. 2005 plot produced by MATLAB" src="_images/Nieuwenhuis2005_MATLAB.svg" /></figure>
+<img alt="Nieuwenhuis et al. 2005 plot produced by MATLAB" src="_images/Nieuwenhuis2005_MATLAB.svg" />
+</figure>
 </section>
 <section id="the-model">
-<h2>The Model<a class="headerlink" href="#the-model" title="Permalink to this headline">¶</a></h2>
+<h2>The Model<a class="headerlink" href="#the-model" title="Link to this heading">¶</a></h2>
 <p>The model is comprised of two subsystems: a behavioral network, in which stimulus information feeds forward from an
 input layer, via a decision layer, to a response layer;  and an LC subystem that regulates the gain of the units in
 the decision and response layers.  Each of the layers in the behavioral network is implemented as a pathway of
 <a class="reference internal" href="TransferMechanism.html"><span class="doc">TransferMechanism</span></a> and <a class="reference internal" href="LCAMechanism.html"><span class="doc">LCAMechanism</span></a> Mechanisms, and the LC subystem uses an <a class="reference internal" href="LCControlMechanism.html"><span class="doc">LCControlMechanism</span></a> and
 associated <a class="reference internal" href="ObjectiveMechanism.html"><span class="doc">ObjectiveMechanism</span></a>, as shown in the figure below:</p>
 <figure class="align-center" id="nieuwenhuis2005-system-graph" style="width: 75%">
-<img alt="Nieuwenhuis System Graph" src="_images/Nieuwenhuis2005_System_Graph.svg" /></figure>
+<img alt="Nieuwenhuis System Graph" src="_images/Nieuwenhuis2005_System_Graph.svg" />
+</figure>
 <section id="behavioral-network-subsystem">
-<h3>Behavioral Network Subsystem<a class="headerlink" href="#behavioral-network-subsystem" title="Permalink to this headline">¶</a></h3>
-<p><strong>INPUT LAYER</strong>:  a <a class="reference internal" href="TransferMechanism.html"><span class="doc">TransferMechanism</span></a> with <a href="#id1"><span class="problematic" id="id2">**</span></a>size**=3 (one element for the input to the T1, T2 and distractor units
-of the <em>DECISION LAYER</em>, respectively), and assigned a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Linear" title="psyneulink.core.components.functions.transferfunctions.Linear"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Linear</span></code></a> function with <a href="#id3"><span class="problematic" id="id4">**</span></a>slope**=1.0 and <a href="#id5"><span class="problematic" id="id6">**</span></a>intercept**=0.0.</p>
-<p><strong>DECISION LAYER</strong>: an <a class="reference internal" href="LCAMechanism.html"><span class="doc">LCAMechanism</span></a> Mechanism of <a href="#id7"><span class="problematic" id="id8">**</span></a>size**=3 (one element each for the T1, T2 and distractor units),
-and assigned a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Logistic" title="psyneulink.core.components.functions.transferfunctions.Logistic"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Logistic</span></code></a> Function with a slope=1.0 and intercept=0.0.  Each element has a self-excitatory connection
-with a weight specified by <a href="#id9"><span class="problematic" id="id10">**</span></a>self_excitation**=2.5, a <a href="#id11"><span class="problematic" id="id12">**</span></a>leak**=-1.0, and every element is connected to every other
-element by mutually inhibitory connections with a weight specified by <a href="#id13"><span class="problematic" id="id14">**</span></a>competition**=1.0.  An ordinary differential
+<h3>Behavioral Network Subsystem<a class="headerlink" href="#behavioral-network-subsystem" title="Link to this heading">¶</a></h3>
+<p><strong>INPUT LAYER</strong>:  a <a class="reference internal" href="TransferMechanism.html"><span class="doc">TransferMechanism</span></a> with <strong>input_shapes</strong>=3 (one element for the input to the T1, T2 and distractor units
+of the <em>DECISION LAYER</em>, respectively), and assigned a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Linear" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Linear"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Linear</span></code></a> function with <strong>slope</strong>=1.0 and <strong>intercept</strong>=0.0.</p>
+<p><strong>DECISION LAYER</strong>: an <a class="reference internal" href="LCAMechanism.html"><span class="doc">LCAMechanism</span></a> Mechanism of <strong>input_shapes</strong>=3 (one element each for the T1, T2 and distractor units),
+and assigned a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Logistic</span></code></a> Function with a slope=1.0 and intercept=0.0.  Each element has a self-excitatory connection
+with a weight specified by <strong>self_excitation</strong>=2.5, a <strong>leak</strong>=-1.0, and every element is connected to every other
+element by mutually inhibitory connections with a weight specified by <strong>competition</strong> =1.0.  An ordinary differential
 equation describes the change in state over time, implemented in the LCAMechanism mechanism by setting
-<a href="#id15"><span class="problematic" id="id16">**</span></a>integrator_mode**=`True` and <a href="#id17"><span class="problematic" id="id18">**</span></a>time_step_size**=0.02.</p>
-<p><strong>RESPONSE LAYER</strong>: an <a class="reference internal" href="LCAMechanism.html"><span class="doc">LCAMechanism</span></a> Mechanism of <a href="#id19"><span class="problematic" id="id20">**</span></a>size**=2, with one element each for the response to T1 and T2,
-respectively, <a href="#id21"><span class="problematic" id="id22">**</span></a>self_excitation**=2.0, <a href="#id23"><span class="problematic" id="id24">**</span></a>leak**=-1.0, and no mutually inhibitory weights (<a href="#id25"><span class="problematic" id="id26">**</span></a>competition**=0).</p>
+<strong>integrator_mode</strong> = <code class="xref any docutils literal notranslate"><span class="pre">True</span></code> and <strong>time_step_size</strong>=0.02.</p>
+<p><strong>RESPONSE LAYER</strong>: an <a class="reference internal" href="LCAMechanism.html"><span class="doc">LCAMechanism</span></a> Mechanism of <strong>input_shapes</strong>=2, with one element each for the response to T1 and T2,
+respectively, <strong>self_excitation</strong>=2.0, <strong>leak</strong>=-1.0, and no mutually inhibitory weights (<strong>competition</strong>=0).</p>
 <p><strong>PROJECTIONS</strong>:  The weights of the behavioral network are implemented as <a class="reference internal" href="MappingProjection.html"><span class="doc">MappingProjections</span></a>.
 The <a class="reference internal" href="MappingProjection.html#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> parameter for the one from the <em>INPUT_LAYER</em> to the <em>DECISION_LAYER</em> uses a
 numpy array with a value of 1.5 for the diagonal elements and a value of 0.33 for the off-diagonal elements; the one
@@ -258,7 +267,7 @@ from the <em>DECISION_LAYER</em> to the <em>RESPONSE LAYER</em> uses a numpy arr
 off-diagonal elements.</p>
 </section>
 <section id="lc-subsystem">
-<h3>LC Subsystem<a class="headerlink" href="#lc-subsystem" title="Permalink to this headline">¶</a></h3>
+<h3>LC Subsystem<a class="headerlink" href="#lc-subsystem" title="Link to this heading">¶</a></h3>
 <p><strong>LC</strong>: an <a class="reference internal" href="LCControlMechanism.html"><span class="doc">LCControlMechanism</span></a>, that uses the FitzHughNagumoIntegrator to implement a FitzHugh-Nagumo model as a
 simulation of the population-level activity of the LC. The LCControlMechanism outputs three values on each execution:</p>
 <blockquote id="nieuwenhuis-lc-params">
@@ -274,7 +283,7 @@ simulation of the population-level activity of the LC. The LCControlMechanism ou
 </ul>
 </div></blockquote>
 <p>The LC sends gain(<em>t</em>) to the <em>DECISION LAYER</em> and <em>RESPONSE LAYER</em> via <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjections</span></a> in
-order to modulate the <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Logistic.gain" title="psyneulink.core.components.functions.transferfunctions.Logistic.gain"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">gain</span></code></a> parameter of their <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Logistic" title="psyneulink.core.components.functions.transferfunctions.Logistic"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Logistic</span></code></a> Functions.
+order to modulate the <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic.gain" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic.gain"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">gain</span></code></a> parameter of their <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Logistic</span></code></a> Functions.
 Overall LC activity can be computed from <em>v</em> using the function <span class="math notranslate nohighlight">\(h(v) = C * v + (1 - C) * d\)</span>,
 where <em>C</em> =0.90 and <em>d</em> = 0.5 (see <a class="reference internal" href="#nieuwenhuis-execution"><span class="std std-ref">Execution</span></a> for additional details).</p>
 <p><strong>COMBINE VALUES</strong>: an <a class="reference internal" href="ObjectiveMechanism.html"><span class="doc">ObjectiveMechanism</span></a>, specified in the <strong>objective_mechanism</strong> argument of the
@@ -295,7 +304,7 @@ conforms to the convention that PsyNeuLink <a class="reference internal" href="C
 </section>
 </section>
 <section id="execution">
-<span id="nieuwenhuis-execution"></span><h2>Execution<a class="headerlink" href="#execution" title="Permalink to this headline">¶</a></h2>
+<span id="nieuwenhuis-execution"></span><h2>Execution<a class="headerlink" href="#execution" title="Link to this heading">¶</a></h2>
 <p>The stimulus presentation sequence is split into 11 periods of execution, each of which is 100 time steps long. During
 each period, one of the three elements of the <em>INPUT LAYER</em> is assigned a value of 1 (activated) while the other two
 are assigned a value of 0.  For the first three time periods, the distractor element is activated.  T1 is activated
@@ -312,6 +321,15 @@ and <a class="reference internal" href="#nieuwenhuis-lc-params"><span class="std
              
             </div>
             <footer>
+  
+    <div class="rst-footer-buttons" role="navigation" aria-label="footer navigation">
+      
+        <a href="PCTC_model.html" class="btn btn-neutral float-right" title="Proactive Control &amp; Task Control: A Stroop Model (Kalanthroff et al., 2018)" accesskey="n" rel="next">Next <img src="_static/images/chevron-right-orange.svg" class="next-page"></a>
+      
+      
+        <a href="MontagueModel.html" class="btn btn-neutral" title="Dopamine and Temporal Differences Learning (Montague, Dayan &amp; Sejnowski, 1996)" accesskey="p" rel="prev"><img src="_static/images/chevron-right-orange.svg" class="previous-page"> Previous</a>
+      
+    </div>
   
 
   
@@ -366,10 +384,11 @@ and <a class="reference internal" href="#nieuwenhuis-lc-params"><span class="std
 
      
        <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
-         <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-         <script src="_static/jquery.js"></script>
-         <script src="_static/underscore.js"></script>
-         <script src="_static/doctools.js"></script>
+         <script src="_static/jquery.js?v=5d32c60e"></script>
+         <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+         <script src="_static/documentation_options.js?v=69462f6e"></script>
+         <script src="_static/doctools.js?v=9bcbadda"></script>
+         <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
          <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
      
 

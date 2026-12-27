@@ -1,4 +1,5 @@
 import argparse
+from pathlib import Path
 
 import numpy as np
 
@@ -6,10 +7,16 @@ import psyneulink as pnl
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--no-plot', action='store_false', help='Disable plotting', dest='enable_plot')
-parser.add_argument('--threshold', type=float, help='Termination threshold for response output (default: %(default)f)', default=0.55)
-parser.add_argument('--word-runs', type=int, help='Number of runs after word is presented (default: %(default)d)', default=5)
-parser.add_argument('--color-runs', type=int, help='Number of runs after color is presented (default: %(default)d)', default=4)
-parser.add_argument('--settle-trials', type=int, help='Number of trials for composition to initialize and settle (default: %(default)d)', default=50)
+parser.add_argument(
+    '--output-dir',
+    type=Path,
+    help='Directory for exported images, if plotting enabled (default: %%(default)s)',
+    default=Path.cwd(),
+)
+parser.add_argument('--threshold', type=float, help='Termination threshold for response output (default: %%(default)f)', default=0.55)
+parser.add_argument('--word-runs', type=int, help='Number of runs after word is presented (default: %%(default)d)', default=5)
+parser.add_argument('--color-runs', type=int, help='Number of runs after color is presented (default: %%(default)d)', default=4)
+parser.add_argument('--settle-trials', type=int, help='Number of trials for composition to initialize and settle (default: %%(default)d)', default=50)
 parser.add_argument('--pre-stimulus-trials', type=int, help='Number of trials before stimulus is added', default=100)
 args = parser.parse_args()
 
@@ -35,20 +42,24 @@ terminate5 = 240
 
 # Create mechanisms ---------------------------------------------------------------------------------------------------
 #   Linear input units, colors: ('red', 'green'), words: ('RED','GREEN')
-colors_input_layer = pnl.TransferMechanism(size=3,
+colors_input_layer = pnl.TransferMechanism(
+    input_shapes=3,
                                            function=pnl.Linear,
                                            name='COLORS_INPUT')
 
-words_input_layer = pnl.TransferMechanism(size=3,
+words_input_layer = pnl.TransferMechanism(
+    input_shapes=3,
                                           function=pnl.Linear,
                                           name='WORDS_INPUT')
 
-task_input_layer = pnl.TransferMechanism(size=2,
+task_input_layer = pnl.TransferMechanism(
+    input_shapes=2,
                                          function=pnl.Linear,
                                          name='TASK_INPUT')
 
 #   Task layer, tasks: ('name the color', 'read the word')
-task_layer = pnl.RecurrentTransferMechanism(size=2,
+task_layer = pnl.RecurrentTransferMechanism(
+    input_shapes=2,
                                             function=pnl.Logistic(),
                                             hetero=-2,
                                             integrator_mode=True,
@@ -56,7 +67,8 @@ task_layer = pnl.RecurrentTransferMechanism(size=2,
                                             name='TASK')
 
 #   Hidden layer units, colors: ('red','green') words: ('RED','GREEN')
-colors_hidden_layer = pnl.RecurrentTransferMechanism(size=3,
+colors_hidden_layer = pnl.RecurrentTransferMechanism(
+    input_shapes=3,
                                                      function=pnl
                                                      .Logistic(x_0=4.0),
                                                      integrator_mode=True,
@@ -65,7 +77,8 @@ colors_hidden_layer = pnl.RecurrentTransferMechanism(size=3,
                                                      integration_rate=0.1,  # cohen-huston text says 0.01
                                                      name='COLORS HIDDEN')
 
-words_hidden_layer = pnl.RecurrentTransferMechanism(size=3,
+words_hidden_layer = pnl.RecurrentTransferMechanism(
+    input_shapes=3,
                                                     function=pnl.Logistic(x_0=4.0),
                                                     hetero=-2,
                                                     integrator_mode=True,
@@ -73,7 +86,8 @@ words_hidden_layer = pnl.RecurrentTransferMechanism(size=3,
                                                     integration_rate=0.1,
                                                     name='WORDS HIDDEN')
 #   Response layer, responses: ('red', 'green'): RecurrentTransferMechanism for self inhibition matrix
-response_layer = pnl.RecurrentTransferMechanism(size=2,
+response_layer = pnl.RecurrentTransferMechanism(
+    input_shapes=2,
                                                 function=pnl.Logistic(),
                                                 hetero=-2.0,
                                                 integrator_mode=True,
@@ -371,4 +385,6 @@ if args.enable_plot:
     plt.title('stimulus onset asynchrony - horse race model ')
     plt.legend(['congruent', 'incongruent', 'neutral'])
     plt.ylabel('reaction time in ms')
-    plt.show(block=not pnl._called_from_pytest)
+    plt_fname = Path(__file__).with_suffix('').name
+    plt.savefig(args.output_dir.joinpath(plt_fname).with_suffix('.png'))
+    plt.show()

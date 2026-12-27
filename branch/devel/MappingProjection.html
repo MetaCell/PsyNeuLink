@@ -6,11 +6,11 @@
 <!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
 <head>
   <meta charset="utf-8">
-  <meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>MappingProjection &mdash; PsyNeuLink 0+untagged.16.gc7c172b documentation</title>
+  <title>MappingProjection &mdash; PsyNeuLink 0.9.0.0+3379.g561654c4a documentation</title>
   
 
   
@@ -99,7 +99,7 @@
               
               
                 <div class="version">
-                  0+untagged.16.gc7c172b
+                  0.9.0.0+3379
                 </div>
               
             
@@ -198,9 +198,9 @@
              <article itemprop="articleBody" id="psyneulink-article" class="psyneulink-article">
               
   <section id="module-psyneulink.core.components.projections.pathway.mappingprojection">
-<span id="mappingprojection"></span><h1>MappingProjection<a class="headerlink" href="#module-psyneulink.core.components.projections.pathway.mappingprojection" title="Permalink to this headline">¶</a></h1>
+<span id="mappingprojection"></span><h1>MappingProjection<a class="headerlink" href="#module-psyneulink.core.components.projections.pathway.mappingprojection" title="Link to this heading">¶</a></h1>
 <section id="contents">
-<h2>Contents<a class="headerlink" href="#contents" title="Permalink to this headline">¶</a></h2>
+<h2>Contents<a class="headerlink" href="#contents" title="Link to this heading">¶</a></h2>
 <blockquote>
 <div><ul class="simple">
 <li><p><a class="reference internal" href="#mappingprojection-overview"><span class="std std-ref">Overview</span></a></p></li>
@@ -216,7 +216,7 @@
 <li><dl class="simple">
 <dt><a class="reference internal" href="#mappingprojection-structure"><span class="std std-ref">Structure</span></a></dt><dd><ul>
 <li><p><code class="xref any docutils literal notranslate"><span class="pre">MappingProjection_Matrix</span></code></p></li>
-<li><p><code class="xref any docutils literal notranslate"><span class="pre">Mapping_Matrix_ParameterPort</span></code></p></li>
+<li><p><code class="xref any docutils literal notranslate"><span class="pre">MappingProjection_Matrix_ParameterPort</span></code></p></li>
 </ul>
 </dd>
 </dl>
@@ -233,13 +233,13 @@
 </div></blockquote>
 </section>
 <section id="overview">
-<span id="mappingprojection-overview"></span><h2>Overview<a class="headerlink" href="#overview" title="Permalink to this headline">¶</a></h2>
+<span id="mappingprojection-overview"></span><h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p>A MappingProjection transmits the <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of an <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPort</span></a> of one <a class="reference internal" href="ProcessingMechanism.html"><span class="doc">ProcessingMechanism</span></a> (its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a>) to the <a class="reference internal" href="InputPort.html"><span class="doc">InputPort</span></a> of another (its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a>). The default <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> for a MappingProjection is
-<a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.LinearMatrix" title="psyneulink.core.components.functions.transferfunctions.LinearMatrix"><code class="xref any py py-class docutils literal notranslate"><span class="pre">LinearMatrix</span></code></a>, which uses the MappingProjection’s <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> attribute to transform the
+<a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.MatrixTransform" title="psyneulink.core.components.functions.transformfunctions.MatrixTransform"><code class="xref any py py-class docutils literal notranslate"><span class="pre">MatrixTransform</span></code></a>, which uses the MappingProjection’s <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> attribute to transform the
 value received from its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> and provide the result to its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a>.</p>
 </section>
 <section id="creating-a-mappingprojection">
-<span id="mappingprojection-creation"></span><h2>Creating a MappingProjection<a class="headerlink" href="#creating-a-mappingprojection" title="Permalink to this headline">¶</a></h2>
+<span id="mappingprojection-creation"></span><h2>Creating a MappingProjection<a class="headerlink" href="#creating-a-mappingprojection" title="Link to this heading">¶</a></h2>
 <p>A MappingProjection can be created in any of the ways that can be used to create a <a class="reference internal" href="Projection.html#projection-creation"><span class="std std-ref">Projection</span></a>
 (see <a class="reference internal" href="Projection.html#projection-sender"><span class="std std-ref">Sender</span></a> and <a class="reference internal" href="Projection.html#projection-receiver"><span class="std std-ref">Receiver</span></a> for specifying its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> and
 <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> attributes, respectively), or simply by <a class="reference internal" href="#mappingprojection-matrix-specification"><span class="std std-ref">specifying it by its matrix parameter</span></a> wherever a <a class="reference internal" href="Projection.html#projection-specification"><span class="std std-ref">Projection can be specified</span></a>.</p>
@@ -268,7 +268,7 @@ used for all of these).</p></li>
 </ul>
 </div></blockquote>
 <section id="specifying-the-matrix-parameter">
-<span id="mappingprojection-matrix-specification"></span><h3><em>Specifying the Matrix Parameter</em><a class="headerlink" href="#specifying-the-matrix-parameter" title="Permalink to this headline">¶</a></h3>
+<span id="mappingprojection-matrix-specification"></span><h3><em>Specifying the Matrix Parameter</em><a class="headerlink" href="#specifying-the-matrix-parameter" title="Link to this heading">¶</a></h3>
 <p>When a MappingProjection is created automatically, its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> attribute is generally
 assigned using <a class="reference internal" href="Keywords.html#psyneulink.core.globals.keywords.MatrixKeywords.AUTO_ASSIGN_MATRIX" title="psyneulink.core.globals.keywords.MatrixKeywords.AUTO_ASSIGN_MATRIX"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">AUTO_ASSIGN_MATRIX</span></code></a>, which determines its size by context: an <a class="reference internal" href="Keywords.html#psyneulink.core.globals.keywords.MatrixKeywords.IDENTITY_MATRIX" title="psyneulink.core.globals.keywords.MatrixKeywords.IDENTITY_MATRIX"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">IDENTITY_MATRIX</span></code></a> is used if the
 <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> and <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> are of equal length; otherwise a
@@ -278,8 +278,8 @@ its <a class="reference internal" href="#psyneulink.core.components.projections.
 following ways:</p>
 <blockquote>
 <div><ul class="simple">
-<li><p><strong>List, array or matrix</strong>  – if it is a list, each item must be a list or 1d np.array of numbers;  otherwise,
-it must be a 2d np.array or np.matrix.  In each case, the outer dimension (outer list items, array axis 0,
+<li><p><strong>List or array</strong>  – if it is a list, each item must be a list or 1d np.array of numbers;  otherwise,
+it must be a np.ndarray.  In each case, the outer dimension (outer list items, array axis 0,
 or matrix rows) corresponds to the elements of the <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a>, and the inner dimension
 (inner list items, array axis 1, or matrix columns) corresponds to the weighting of the contribution that a
 given <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> makes to the <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> (the number of which
@@ -290,10 +290,8 @@ must match the length of the receiver’s <a class="reference internal" href="In
 values, or to allow the type of matrix to be determined by context;  any of the <code class="xref any docutils literal notranslate"><span class="pre">matrix</span> <span class="pre">keywords</span></code> can be used.</p></li>
 </ul>
 <ul class="simple">
-<li><p><strong>Random matrix function</strong> (<code class="xref any docutils literal notranslate"><span class="pre">random_matrix</span></code>) – a convenience function
-that provides more flexibility than <a class="reference internal" href="Keywords.html#psyneulink.core.globals.keywords.MatrixKeywords.RANDOM_CONNECTIVITY_MATRIX" title="psyneulink.core.globals.keywords.MatrixKeywords.RANDOM_CONNECTIVITY_MATRIX"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">RANDOM_CONNECTIVITY_MATRIX</span></code></a>.  It generates a random matrix sized for a
-<strong>sender</strong> and <strong>receiver</strong>, with random numbers drawn from a uniform distribution within a specified <strong>range</strong> and
-with a specified <strong>offset</strong>.</p></li>
+<li><p><a class="reference internal" href="Functions.html#psyneulink.core.components.functions.function.RandomMatrix" title="psyneulink.core.components.functions.function.RandomMatrix"><code class="xref any py py-class docutils literal notranslate"><span class="pre">RandomMatrix</span></code></a> – assigns a matrix sized appropriately for the <strong>sender</strong> and <strong>receiver</strong>, with random values
+drawn from a uniform distribution with a specified <strong>center</strong> and <strong>range</strong>.</p></li>
 </ul>
 <ul class="simple" id="mappingprojection-tuple-specification">
 <li><p><strong>Tuple</strong> – used to specify the <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> along with a specification for learning;
@@ -303,13 +301,15 @@ a <a class="reference internal" href="#mappingprojection-learning-tuple-specific
 </div></blockquote>
 </section>
 <section id="specifying-learning">
-<span id="mappingprojection-learning-specification"></span><h3><em>Specifying Learning</em><a class="headerlink" href="#specifying-learning" title="Permalink to this headline">¶</a></h3>
+<span id="mappingprojection-learning-specification"></span><h3><em>Specifying Learning</em><a class="headerlink" href="#specifying-learning" title="Link to this heading">¶</a></h3>
 <p>A MappingProjection is specified for learning in any of the following ways:</p>
 <blockquote>
 <div><ul class="simple">
 <li><p>in the <strong>matrix</strong> argument of the MappingProjection’s constructor, using the <a class="reference internal" href="#mappingprojection-tuple-specification"><span class="std std-ref">tuple format</span></a> described above;</p></li>
 </ul>
 <ul class="simple">
+<li><p>specifying a MappingProjection in the <a class="reference internal" href="Composition.html#composition-learning-methods"><span class="std std-ref">learning method</span></a> of a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a>,
+using the <a class="reference internal" href="#mappingprojection-learning-tuple-specification"><span class="std std-ref">tuple format</span></a> to include a learning specification;</p></li>
 <li><p>specifying the MappingProjection (or its <em>MATRIX</em> <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a>) as the <a class="reference internal" href="LearningProjection.html#psyneulink.core.components.projections.modulatory.learningprojection.LearningProjection.receiver" title="psyneulink.core.components.projections.modulatory.learningprojection.LearningProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> of a <a class="reference internal" href="LearningProjection.html"><span class="doc">LearningProjection</span></a>;</p></li>
 </ul>
 <ul class="simple">
@@ -320,19 +320,21 @@ the constructor for a <a class="reference internal" href="LearningSignal.html#le
 <li><p>specifying the MappingProjection (or its <em>MATRIX</em> <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a>) in the <strong>learning_signals</strong> argument of
 the constructor for a <a class="reference internal" href="LearningSignal.html#learningsignal-specification"><span class="std std-ref">LearningMechanism</span></a></p></li>
 </ul>
-<ul class="simple">
-<li><p>specifying a MappingProjection in the <code class="xref any docutils literal notranslate"><span class="pre">pathway</span></code>  for a <code class="xref any docutils literal notranslate"><span class="pre">Process</span></code>,
-using the <a class="reference internal" href="#mappingprojection-learning-tuple-specification"><span class="std std-ref">tuple format</span></a> to include a learning specification;</p></li>
-</ul>
-<ul class="simple">
-<li><p><code class="xref any docutils literal notranslate"><span class="pre">specifying</span> <span class="pre">learning</span></code> for a <code class="xref any docutils literal notranslate"><span class="pre">Process</span></code>, which assigns <a class="reference internal" href="LearningProjection.html"><span class="doc">LearningProjections</span></a> to all of the  MappingProjections in the Process’ <code class="xref any docutils literal notranslate"><span class="pre">pathway</span></code>;</p></li>
-</ul>
 </div></blockquote>
-<p>See <a class="reference internal" href="LearningMechanism.html"><span class="doc">LearningMechanism</span></a> documentation for an overview of <a class="reference internal" href="LearningMechanism.html#learningmechanism-overview"><span class="std std-ref">learning components</span></a> and a
-detailed description of <a class="reference internal" href="LearningMechanism.html#learningmechanism-learning-configurations"><span class="std std-ref">Learning Configurations</span></a>;  see <a class="reference internal" href="#mappingprojection-learning"><span class="std std-ref">Learning</span></a> below for a
-description of how learning modifies a MappingProjection.</p>
+<p>Learning can be disabled for a MappingProjection by specifying its <strong>learnable</strong> argument as <code class="xref any docutils literal notranslate"><span class="pre">False</span></code> in its
+constructor.  This can be useful for disabling specific MappingProjections in the <a class="reference internal" href="Composition.html#composition-learning-pathway"><span class="std std-ref">learning pathway
+`learning pathway</span></a> of a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a>.</p>
+<p>By default, the <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learning_rate</span></code></a> for a MappingProjection is <code class="xref any docutils literal notranslate"><span class="pre">None</span></code>, which causes
+it to inherit the value of the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.learning_rate" title="psyneulink.core.compositions.composition.Composition.learning_rate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learning_rate</span></code></a> Parameter of the <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> to which
+it belongs. However, a Projection-specific value can be assigned in the <strong>learning_rate</strong> argument of the
+MappingProjection’s constructor, or in either the constructor for a Composition or its <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.learn" title="psyneulink.core.compositions.composition.Composition.learn"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">learn</span> <span class="pre">method</span></code></a>.  See <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learning_rate</span></code></a> and <a class="reference internal" href="Composition.html#composition-learning-rate"><span class="std std-ref">Learning Rate</span></a> for
+additional details.</p>
+<p>See <a class="reference internal" href="LearningMechanism.html"><span class="doc">LearningMechanism</span></a> for an overview of <a class="reference internal" href="LearningMechanism.html#learningmechanism-overview"><span class="std std-ref">learning components</span></a> and a detailed
+description of <a class="reference internal" href="LearningMechanism.html#learningmechanism-learning-configurations"><span class="std std-ref">Learning Configurations</span></a>; <a class="reference internal" href="Composition.html#composition-learning"><span class="std std-ref">Learning in a Composition</span></a> for a description of how learning
+is implemented within a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a>; <a class="reference internal" href="#mappingprojection-learning"><span class="std std-ref">Learning</span></a> below for a description of how learning
+modifies a MappingProjection.</p>
 <section id="specifying-learning-in-a-tuple">
-<span id="mappingprojection-learning-tuple-specification"></span><h4>Specifying Learning in a Tuple<a class="headerlink" href="#specifying-learning-in-a-tuple" title="Permalink to this headline">¶</a></h4>
+<span id="mappingprojection-learning-tuple-specification"></span><h4>Specifying Learning in a Tuple<a class="headerlink" href="#specifying-learning-in-a-tuple" title="Link to this heading">¶</a></h4>
 <p>A tuple can be used to specify learning for a MappingProjection in the <strong>matrix</strong> <a class="reference internal" href="#mappingprojection-matrix-specification"><span class="std std-ref">argument of its constructor</span></a> or in the <code class="xref any docutils literal notranslate"><span class="pre">pathway</span> <span class="pre">of</span> <span class="pre">a</span> <span class="pre">Process</span></code>.  In both cases,
 the second item of the tuple must be a learning specification, which can be any of the following:</p>
 <blockquote>
@@ -347,29 +349,29 @@ a default set of <a class="reference internal" href="LearningMechanism.html#lear
 </div></blockquote>
 </section>
 <section id="specifying-learning-for-autodiffcompositions">
-<h4>Specifying Learning for AutodiffCompositions<a class="headerlink" href="#specifying-learning-for-autodiffcompositions" title="Permalink to this headline">¶</a></h4>
-<p>By default, all MappingProjections in an <a class="reference internal" href="AutodiffComposition.html"><span class="doc">AutodiffComposition</span></a> are treated as trainable PyTorch Parameters whose
-matrices are updated during backwards passes through the network. Optionally, users can specify during
-instantiation that a projection should not be updated. To do so, set the <code class="xref any docutils literal notranslate"><span class="pre">learnable</span></code> argument to False in the
-constructor of the projection.</p>
+<h4>Specifying Learning for AutodiffCompositions<a class="headerlink" href="#specifying-learning-for-autodiffcompositions" title="Link to this heading">¶</a></h4>
+<p>By default, all MappingProjections in an <a class="reference internal" href="AutodiffComposition.html"><span class="doc">AutodiffComposition</span></a> are treated as trainable PyTorch parameters that
+are updated during backwards passes through the network, and then used to update the MappingProjection’s
+<a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> after each batch of train. However, this can be disabled for an individual
+MappingProjection by specifying the <strong>learnable</strong> argument as False in its constructor.</p>
 </section>
 </section>
 <section id="deferred-initialization">
-<span id="mappingprojection-deferred-initialization"></span><h3><em>Deferred Initialization</em><a class="headerlink" href="#deferred-initialization" title="Permalink to this headline">¶</a></h3>
+<span id="mappingprojection-deferred-initialization"></span><h3><em>Deferred Initialization</em><a class="headerlink" href="#deferred-initialization" title="Link to this heading">¶</a></h3>
 <p>When a MappingProjection is created, its full initialization is <a class="reference internal" href="Component.html#component-deferred-init"><span class="std std-ref">deferred</span></a> until its
 <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> and <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> have been fully specified.  This
 allows a MappingProjection to be created before its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> and/or <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> have been created (e.g., before them in a script), by calling its constructor without
 specifying its <strong>sender</strong> or <strong>receiver</strong> arguments. However, for the MappingProjection to be operational,
 initialization must be completed by calling its <code class="xref any docutils literal notranslate"><span class="pre">deferred_init</span></code> method.  This is not necessary if the MappingProjection
-is specified in the <strong>pathway</strong> argument of a Composition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.add_linear_processing_pathway" title="psyneulink.core.compositions.composition.Composition.add_linear_processing_pathway"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">add_linear_processing_pathway</span></code></a> or
-<a class="reference internal" href="Composition.html#composition-learning-methods"><span class="std std-ref">learning methods</span></a>, or anywhere else that its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> and
+is specified in the <strong>pathway</strong> argument of a Composition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.add_linear_processing_pathway" title="psyneulink.core.compositions.composition.Composition.add_linear_processing_pathway"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">add_linear_processing_pathway</span></code></a>, one of the <a class="reference internal" href="Composition.html#composition-learning-methods"><span class="std std-ref">add learning
+`pathway methods</span></a>, or anywhere else that its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> and
 <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> can be determined by context.</p>
 </section>
 </section>
 <section id="structure">
-<span id="mappingprojection-structure"></span><h2>Structure<a class="headerlink" href="#structure" title="Permalink to this headline">¶</a></h2>
+<span id="mappingprojection-structure"></span><h2>Structure<a class="headerlink" href="#structure" title="Link to this heading">¶</a></h2>
 <p>In addition to its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a>, <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a>, and <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>, a MappingProjection has the following characteristic attributes:</p>
-<ul class="simple" id="mapping-matrix">
+<ul class="simple" id="mappingprojection-matrix">
 <li><p><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> parameter - used by the MappingProjection’s <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>
 to carry out a matrix transformation of its input, that is then provided to its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a>. It can be specified in a variety of ways, as described <a class="reference internal" href="#mappingprojection-matrix-specification"><span class="std std-ref">above</span></a>.</p>
 <ul>
@@ -383,7 +385,7 @@ matrix minus its sender dimensionality).</p></li>
 </ul>
 </li>
 </ul>
-<ul class="simple" id="mapping-matrix-parameterport">
+<ul class="simple" id="mappingprojection-matrix-parameterport">
 <li><p><em>MATRIX</em> <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a> - this receives any <a class="reference internal" href="LearningProjection.html"><span class="doc">LearningProjections</span></a> that are assigned to the
 MappingProjection (see <a class="reference internal" href="#mappingprojection-learning-specification"><span class="std std-ref">Specifying Learning</span></a> above), and updates the current value of the
 MappingProjection’s <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> parameter in response to <a class="reference internal" href="LearningMechanism.html"><span class="doc">learning</span></a>.  The <a class="reference internal" href="ParameterPort.html#psyneulink.core.components.ports.parameterport.ParameterPort.function" title="psyneulink.core.components.ports.parameterport.ParameterPort.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of a <em>MATRIX</em> ParameterPort is an
@@ -407,7 +409,7 @@ InputPorts that may belong to the same Mechanism.</p>
 </ul>
 </section>
 <section id="execution">
-<span id="mappingprojection-execution"></span><h2>Execution<a class="headerlink" href="#execution" title="Permalink to this headline">¶</a></h2>
+<span id="mappingprojection-execution"></span><h2>Execution<a class="headerlink" href="#execution" title="Link to this heading">¶</a></h2>
 <p>A MappingProjection uses its <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> and <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> parameter to
 transform its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> into a form suitable for the <a class="reference internal" href="InputPort.html#psyneulink.core.components.ports.inputport.InputPort.variable" title="psyneulink.core.components.ports.inputport.InputPort.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> of its
 <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a>.  A MappingProjection cannot be executed directly. It is executed when the
@@ -421,20 +423,21 @@ learning do not take effect, and are not observable (e.g., through inspection of
 attribute or the <a class="reference internal" href="ParameterPort.html#psyneulink.core.components.ports.parameterport.ParameterPort.value" title="psyneulink.core.components.ports.parameterport.ParameterPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of its ParameterPort) until the next <a class="reference internal" href="Time.html#psyneulink.core.scheduling.time.TimeScale.TRIAL" title="psyneulink.core.scheduling.time.TimeScale.TRIAL"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">TRIAL</span></code></a> of
 execution (see <a class="reference internal" href="Component.html#component-lazy-updating"><span class="std std-ref">Lazy Evaluation</span></a> for an explanation of “lazy” updating).</p>
 <section id="learning">
-<span id="mappingprojection-learning"></span><h3><em>Learning</em><a class="headerlink" href="#learning" title="Permalink to this headline">¶</a></h3>
+<span id="mappingprojection-learning"></span><h3><em>Learning</em><a class="headerlink" href="#learning" title="Link to this heading">¶</a></h3>
 <p>Learning modifies the <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> parameter of a MappingProjection, under the influence
-of one or more <a class="reference internal" href="LearningProjection.html"><span class="doc">LearningProjections</span></a> that project to its <em>MATRIX</em> <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a>.
-This conforms to the general procedures for modulation used by <a class="reference internal" href="ModulatoryProjection.html"><span class="doc">ModulatoryProjections</span></a>
+of one or more <a class="reference internal" href="LearningProjection.html"><span class="doc">LearningProjections</span></a> that project to its <em>MATRIX</em> <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a>, governed
+by its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learnable</span></code></a>  and <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learning_rate</span></code></a> Parameters.
+Learning conforms to the general procedures for modulation used by <a class="reference internal" href="ModulatoryProjection.html"><span class="doc">ModulatoryProjections</span></a>
 A LearningProjection <a class="reference internal" href="LearningSignal.html#learningsignal-modulation"><span class="std std-ref">modulates</span></a> the <a class="reference internal" href="ParameterPort.html#psyneulink.core.components.ports.parameterport.ParameterPort.function" title="psyneulink.core.components.ports.parameterport.ParameterPort.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of the
 <em>MATRIX</em> ParameterPort, which is responsible for keeping a record of the value of the MappingProjection’s matrix,
-and providing it to the MappingProjection’s <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> (usually <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.LinearMatrix" title="psyneulink.core.components.functions.transferfunctions.LinearMatrix"><code class="xref any py py-class docutils literal notranslate"><span class="pre">LinearMatrix</span></code></a>).  By
-default, the function for the <em>MATRIX</em> ParameterPort is an <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">AccumulatorIntegrator</span></code></a>.  A LearningProjection
+and providing it to the MappingProjection’s <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> (usually <a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.MatrixTransform" title="psyneulink.core.components.functions.transformfunctions.MatrixTransform"><code class="xref any py py-class docutils literal notranslate"><span class="pre">MatrixTransform</span></code></a>).  By
+default, the function for the <em>MATRIX</em> ParameterPort is an <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">AccumulatorIntegrator</span></code></a>. A LearningProjection
 modulates it by assigning the value of its <code class="xref any docutils literal notranslate"><span class="pre">additive_param</span></code> (<a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator.increment" title="psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator.increment"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">increment</span></code></a>), which is added to its <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator.previous_value" title="psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator.previous_value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">previous_value</span></code></a>
 attribute each time it is executed. The result is that each time the MappingProjection is executed, and in turn
 executes its <em>MATRIX</em> ParameterPort, the <a class="reference internal" href="LearningProjection.html#learningprojection-structure"><span class="std std-ref">weight changes</span></a> conveyed to the
 MappingProjection from any LearningProjection(s) are added to the record of the matrix kept by the <em>MATRIX</em>
 ParameterPort’s <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">AccumulatorIntegrator</span></code></a> function in its <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator.previous_value" title="psyneulink.core.components.functions.stateful.integratorfunctions.AccumulatorIntegrator.previous_value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">previous_value</span></code></a>
-attribute. This is then the value of the matrix used  by the MappingProjection’s <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.LinearMatrix" title="psyneulink.core.components.functions.transferfunctions.LinearMatrix"><code class="xref any py py-class docutils literal notranslate"><span class="pre">LinearMatrix</span></code></a> function when it is
+attribute. This is then the value of the matrix used  by the MappingProjection’s <a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.MatrixTransform" title="psyneulink.core.components.functions.transformfunctions.MatrixTransform"><code class="xref any py py-class docutils literal notranslate"><span class="pre">MatrixTransform</span></code></a> function when it is
 executed.  It is important to note that the accumulated weight changes received by a MappingProjection from its
 LearningProjection(s) are stored by the <em>MATRIX</em> ParameterPort’s function, and not the MappingProjection’s <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> parameter itself; the latter stores the original value of the matrix before learning (that
 is, its unmodulated value, conforming to the general protocol for <a class="reference internal" href="ModulatorySignal.html#modulatorysignal-modulation"><span class="std std-ref">modulation</span></a> in
@@ -445,19 +448,21 @@ ParameterPort’s <a class="reference internal" href="ParameterPort.html#psyneul
 </section>
 </section>
 <section id="class-reference">
-<span id="mappingprojection-class-reference"></span><h2>Class Reference<a class="headerlink" href="#class-reference" title="Permalink to this headline">¶</a></h2>
+<span id="mappingprojection-class-reference"></span><h2>Class Reference<a class="headerlink" href="#class-reference" title="Link to this heading">¶</a></h2>
+</section>
 <dl class="py exception">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingError">
-<em class="property"><span class="pre">exception</span> </em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.components.projections.pathway.mappingprojection.</span></span><span class="sig-name descname"><span class="pre">MappingError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error_value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingError" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.components.projections.pathway.mappingprojection.</span></span><span class="sig-name descname"><span class="pre">MappingError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">component</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingError" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
 <dl class="py class">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.components.projections.pathway.mappingprojection.</span></span><span class="sig-name descname"><span class="pre">MappingProjection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sender</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">receiver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">function</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">learnable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection" title="Permalink to this definition">¶</a></dt>
-<dd><p>Subclass of <a class="reference internal" href="Projection.html"><span class="doc">Projection</span></a> that transmits the <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of the <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPort</span></a> of one <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a> to the <a class="reference internal" href="InputPort.html"><span class="doc">InputPort</span></a> of another (or possibly itself).  See <a class="reference internal" href="Projection.html#projection-class-reference"><span class="std std-ref">Projection</span></a>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.components.projections.pathway.mappingprojection.</span></span><span class="sig-name descname"><span class="pre">MappingProjection</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">sender</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">receiver</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">weight</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">exponent</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">matrix</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">function</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">learnable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">learning_rate</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection" title="Link to this definition">¶</a></dt>
+<dd><p>MappingProjection(                 sender=None,                   receiver=None,                 matrix=DEFAULT_MATRIX,         learnable)
+Subclass of <a class="reference internal" href="Projection.html"><span class="doc">Projection</span></a> that transmits the <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of the <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPort</span></a> of one <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a> to the <a class="reference internal" href="InputPort.html"><span class="doc">InputPort</span></a> of another (or possibly itself).  See <a class="reference internal" href="Projection.html#projection-class-reference"><span class="std std-ref">Projection</span></a>
 for additional arguments and attributes.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>sender</strong> (<a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort" title="psyneulink.core.components.ports.outputport.OutputPort"><em>OutputPort</em></a><em> or </em><em>Mechanism : default None</em>) – specifies the source of the Projection’s input. If a <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a> is specified, its
 <a class="reference internal" href="OutputPort.html#outputport-primary"><span class="std std-ref">primary OutputPort</span></a> is used. If it is not specified, it is assigned in
@@ -465,18 +470,23 @@ the context in which the MappingProjection is used, or its initialization will b
 <li><p><strong>receiver</strong> (<a class="reference internal" href="InputPort.html#psyneulink.core.components.ports.inputport.InputPort" title="psyneulink.core.components.ports.inputport.InputPort"><em>InputPort</em></a><em> or </em><em>Mechanism : default None</em>) – specifies the destination of the Projection’s output.  If a <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a> is specified, its
 <a class="reference internal" href="InputPort.html#inputport-primary"><span class="std std-ref">primary InputPort</span></a> will be used. If it is not specified, it will be assigned in
 the context in which the Projection is used, or its initialization will be <a class="reference internal" href="#mappingprojection-deferred-initialization"><span class="std std-ref">deferred</span></a>.</p></li>
-<li><p><strong>matrix</strong> (<em>list</em><em>, </em><em>np.ndarray</em><em>, </em><em>np.matrix</em><em>, </em><em>function</em><em> or </em><em>keyword : default DEFAULT_MATRIX</em>) – specifies the matrix used by <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> (default: <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.LinearCombination" title="psyneulink.core.components.functions.combinationfunctions.LinearCombination"><code class="xref any py py-class docutils literal notranslate"><span class="pre">LinearCombination</span></code></a>) to
+<li><p><strong>matrix</strong> (list, np.ndarray, function, <a class="reference internal" href="Functions.html#psyneulink.core.components.functions.function.RandomMatrix" title="psyneulink.core.components.functions.function.RandomMatrix"><code class="xref any py py-class docutils literal notranslate"><span class="pre">RandomMatrix</span></code></a> or keyword : default DEFAULT_MATRIX) – specifies the matrix used by <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> (default: <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.TransferWithCosts.Parameters.LinearCombination" title="psyneulink.core.components.functions.nonstateful.transferfunctions.TransferWithCosts.Parameters.LinearCombination"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">LinearCombination</span></code></a>) to
 transform the <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.value" title="psyneulink.core.components.projections.projection.Projection_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of the <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> into a form suitable
-for the <a class="reference internal" href="InputPort.html#psyneulink.core.components.ports.inputport.InputPort.variable" title="psyneulink.core.components.ports.inputport.InputPort.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> of its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> <a class="reference internal" href="InputPort.html"><span class="doc">InputPort</span></a>.</p></li>
+for the <a class="reference internal" href="InputPort.html#psyneulink.core.components.ports.inputport.InputPort.variable" title="psyneulink.core.components.ports.inputport.InputPort.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> of its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a> <a class="reference internal" href="InputPort.html"><span class="doc">InputPort</span></a>
+(see <a class="reference internal" href="#mappingprojection-matrix-specification"><span class="std std-ref">Specifying the Matrix Parameter</span></a> for additional details).</p></li>
+<li><p><strong>learnable</strong> (<em>bool : default True</em>) – specifies whether the MappingProjection’s <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> parameter can be modified by
+<a class="reference internal" href="LearningMechanism.html"><span class="doc">learning</span></a> (see <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learnable</span></code></a> for additional details).</p></li>
+<li><p><strong>learning_rate</strong> (<em>float</em><em>, </em><em>int</em><em> or </em><em>bool : default None</em>) – specifies Projection-specific learning_rate; assigning this if <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learnable</span></code></a>
+is <code class="docutils literal notranslate"><span class="pre">False</span></code> raises an error  (see <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learning_rate</span></code></a> for additional details).</p></li>
 </ul>
 </dd>
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender">
-<span class="sig-name descname"><span class="pre">sender</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">sender</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="Link to this definition">¶</a></dt>
 <dd><p>the <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPort</span></a> of the <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a> that is the source of the Projection’s input.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort" title="psyneulink.core.components.ports.outputport.OutputPort">OutputPort</a></p>
 </dd>
 </dl>
@@ -484,10 +494,10 @@ for the <a class="reference internal" href="InputPort.html#psyneulink.core.compo
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver">
-<span class="sig-name descname"><span class="pre">receiver</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">receiver</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="Link to this definition">¶</a></dt>
 <dd><p>the <a class="reference internal" href="InputPort.html"><span class="doc">InputPort</span></a> of the <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a> that is the destination of the Projection’s output.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="InputPort.html#psyneulink.core.components.ports.inputport.InputPort" title="psyneulink.core.components.ports.inputport.InputPort">InputPort</a></p>
 </dd>
 </dl>
@@ -495,22 +505,22 @@ for the <a class="reference internal" href="InputPort.html#psyneulink.core.compo
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix">
-<span class="sig-name descname"><span class="pre">matrix</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">matrix</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="Link to this definition">¶</a></dt>
 <dd><p>the matrix used by <a class="reference internal" href="Projection.html#psyneulink.core.components.projections.projection.Projection_Base.function" title="psyneulink.core.components.projections.projection.Projection_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> to transform the input from the MappingProjection’s
 <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> into the value provided to its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">receiver</span></code></a>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
-<dd class="field-odd"><p>2d np.array</p>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.has_learning_projection">
-<span class="sig-name descname"><span class="pre">has_learning_projection</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.has_learning_projection" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">has_learning_projection</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.has_learning_projection" title="Link to this definition">¶</a></dt>
 <dd><p>identifies the <a class="reference internal" href="LearningProjection.html"><span class="doc">LearningProjection</span></a> assigned to the MappingProjection’s <code class="xref any docutils literal notranslate"><span class="pre">MATRIX</span></code> <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>bool : None</p>
 </dd>
 </dl>
@@ -518,18 +528,58 @@ for the <a class="reference internal" href="InputPort.html#psyneulink.core.compo
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_mechanism">
-<span class="sig-name descname"><span class="pre">learning_mechanism</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_mechanism" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">learning_mechanism</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_mechanism" title="Link to this definition">¶</a></dt>
 <dd><p>source of the <a class="reference internal" href="LearningSignal.html"><span class="doc">learning signal</span></a> that determines the changes to the <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> when <a class="reference internal" href="LearningMechanism.html"><span class="doc">learning</span></a> is used.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="LearningMechanism.html#psyneulink.core.components.mechanisms.modulatory.learning.learningmechanism.LearningMechanism" title="psyneulink.core.components.mechanisms.modulatory.learning.learningmechanism.LearningMechanism">LearningMechanism</a></p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable">
+<span class="sig-name descname"><span class="pre">learnable</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable" title="Link to this definition">¶</a></dt>
+<dd><p>determines whether the MappingProjection’s <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">matrix</span></code></a> parameter can be modified by
+<a class="reference internal" href="LearningMechanism.html"><span class="doc">learning</span></a>.  If it is <code class="docutils literal notranslate"><span class="pre">False</span></code>, learning is precluded from ever occuring for the
+MappingProjection, irrespective of value of its <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learning_rate</span></code></a> Parameter
+or of any for the Composition to which the MappingProjection belongs, and any attempts to assign a
+<a href="#id1"><span class="problematic" id="id2">`</span></a>learning_rate &lt;MappingProjection.learning_rate&gt;’ (other than False) raises an error.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>bool</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate">
+<span class="sig-name descname"><span class="pre">learning_rate</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate" title="Link to this definition">¶</a></dt>
+<dd><p>determines Projection-specific learning_rate, that takes effect only if the MappingProjection’s <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learnable</span></code></a> attribute is True. If it is a numeric value, that value is used, unless it
+is overridden by a value specified for the MappingProjection in the <a class="reference internal" href="Composition.html#composition-learning-methods"><span class="std std-ref">learn method</span></a> of the Composition to which it belongs (see <a class="reference internal" href="Composition.html#composition-learning-rate"><span class="std std-ref">Learning Rate</span></a> for
+additional details); if it is <code class="docutils literal notranslate"><span class="pre">False</span></code> no learning occurs, even if <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learnable</span></code></a>
+attribute is <code class="docutils literal notranslate"><span class="pre">True</span></code>; however, this can later be changed, and also overridden by a specification of the
+learning_rate for the MappingProjection in the <a class="reference internal" href="Composition.html#composition-learning-methods"><span class="std std-ref">learn method</span></a> of the
+Composition.  If learning_rate is <code class="docutils literal notranslate"><span class="pre">True</span></code> or <code class="docutils literal notranslate"><span class="pre">None</span></code>, the Projection is assigned the value of the
+<a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.learning_rate" title="psyneulink.core.compositions.composition.Composition.learning_rate"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">learning_rate</span></code></a> Parameter of the Composition to which the MappingProjection belongs.
+The value assigned to <em>learning_rate</em> in the MappingProjection at construction is saved in
+&lt;MappingProjection&gt;.learning_rate (also accessible as <code class="docutils literal notranslate"><span class="pre">&lt;MappingProjection.parameters.learning_rate.get(None)</span></code>,
+and remains the same even if the Projection has been assigned a different learning rate in a Composition. If
+the latter is the case, the value assigned in the constructor to that Composition can be accessed as
+<code class="docutils literal notranslate"><span class="pre">&lt;MappingProjection&gt;.parameters.learning_rate.get(&lt;Composition.name&gt;_default)</span></code>, and a value assigned in the
+Composition’s <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.learn" title="psyneulink.core.compositions.composition.Composition.learn"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">learn</span></code></a> method can be accessed as
+<a href="#id3"><span class="problematic" id="id4">``</span></a>&lt;MappingProjection&gt;.parameters.learning_rate.get(&lt;context&gt;) (see <a class="reference internal" href="Composition.html#composition-learning-rate"><span class="std std-ref">Learning Rate</span></a> for additional
+details.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float, int, bool, or None</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.name">
-<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.name" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">name</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.name" title="Link to this definition">¶</a></dt>
 <dd><p>the name of the MappingProjection. If the specified name is the name of an existing MappingProjection,
 it is appended with an indexed suffix, incremented for each MappingProjection with the same base name (see
 <a class="reference internal" href="Registry.html#registry-naming"><span class="std std-ref">Naming</span></a>). If the name is not specified in the <strong>name</strong> argument of its constructor, a default name is
@@ -542,7 +592,7 @@ then the parenthesized name of class is used in place of the unassigned attribut
 (for example, if the <a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender" title="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">sender</span></code></a> has not yet been specified:
 <code class="docutils literal notranslate"><span class="pre">'MappingProjection</span> <span class="pre">from</span> <span class="pre">(OutputPort-0)</span> <span class="pre">to</span> <span class="pre">my_mech2[InputPort-0]'</span></code>).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>str</p>
 </dd>
 </dl>
@@ -550,13 +600,13 @@ then the parenthesized name of class is used in place of the unassigned attribut
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.projection_sender">
-<span class="sig-name descname"><span class="pre">projection_sender</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.projection_sender" title="Permalink to this definition">¶</a></dt>
-<dd><p>alias of <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort" title="psyneulink.core.components.ports.outputport.OutputPort"><code class="xref py py-class docutils literal notranslate"><span class="pre">psyneulink.core.components.ports.outputport.OutputPort</span></code></a></p>
+<span class="sig-name descname"><span class="pre">projection_sender</span></span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.projection_sender" title="Link to this definition">¶</a></dt>
+<dd><p>alias of <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort" title="psyneulink.core.components.ports.outputport.OutputPort"><code class="xref py py-class docutils literal notranslate"><span class="pre">OutputPort</span></code></a></p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection._instantiate_receiver">
-<span class="sig-name descname"><span class="pre">_instantiate_receiver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection._instantiate_receiver" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">_instantiate_receiver</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection._instantiate_receiver" title="Link to this definition">¶</a></dt>
 <dd><p>Determine matrix needed to map from sender to receiver</p>
 <p>Assign specification to self.matrix_spec attribute
 Assign matrix to self.matrix attribute</p>
@@ -564,7 +614,6 @@ Assign matrix to self.matrix attribute</p>
 
 </dd></dl>
 
-</section>
 </section>
 
 
@@ -620,6 +669,20 @@ Assign matrix to self.matrix attribute</p>
 </ul>
 </li>
 <li><a class="reference internal" href="#class-reference">Class Reference</a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingError"><code class="docutils literal notranslate"><span class="pre">MappingError</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection"><code class="docutils literal notranslate"><span class="pre">MappingProjection</span></code></a><ul>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.sender"><code class="docutils literal notranslate"><span class="pre">MappingProjection.sender</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.receiver"><code class="docutils literal notranslate"><span class="pre">MappingProjection.receiver</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.matrix"><code class="docutils literal notranslate"><span class="pre">MappingProjection.matrix</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.has_learning_projection"><code class="docutils literal notranslate"><span class="pre">MappingProjection.has_learning_projection</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_mechanism"><code class="docutils literal notranslate"><span class="pre">MappingProjection.learning_mechanism</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learnable"><code class="docutils literal notranslate"><span class="pre">MappingProjection.learnable</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.learning_rate"><code class="docutils literal notranslate"><span class="pre">MappingProjection.learning_rate</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.name"><code class="docutils literal notranslate"><span class="pre">MappingProjection.name</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection.projection_sender"><code class="docutils literal notranslate"><span class="pre">MappingProjection.projection_sender</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.projections.pathway.mappingprojection.MappingProjection._instantiate_receiver"><code class="docutils literal notranslate"><span class="pre">MappingProjection._instantiate_receiver()</span></code></a></li>
+</ul>
+</li>
 </ul>
 </li>
 </ul>
@@ -637,10 +700,11 @@ Assign matrix to self.matrix attribute</p>
 
      
        <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
-         <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-         <script src="_static/jquery.js"></script>
-         <script src="_static/underscore.js"></script>
-         <script src="_static/doctools.js"></script>
+         <script src="_static/jquery.js?v=5d32c60e"></script>
+         <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+         <script src="_static/documentation_options.js?v=69462f6e"></script>
+         <script src="_static/doctools.js?v=9bcbadda"></script>
+         <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
      
 
   

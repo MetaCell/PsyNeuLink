@@ -6,11 +6,11 @@
 <!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
 <head>
   <meta charset="utf-8">
-  <meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>UserDefinedFunction &mdash; PsyNeuLink 0+untagged.16.gc7c172b documentation</title>
+  <title>UserDefinedFunction &mdash; PsyNeuLink 0.9.0.0+3379.g561654c4a documentation</title>
   
 
   
@@ -99,7 +99,7 @@
               
               
                 <div class="version">
-                  0+untagged.16.gc7c172b
+                  0.9.0.0+3379
                 </div>
               
             
@@ -198,12 +198,12 @@
              <article itemprop="articleBody" id="psyneulink-article" class="psyneulink-article">
               
   <section id="userdefinedfunction">
-<h1>UserDefinedFunction<a class="headerlink" href="#userdefinedfunction" title="Permalink to this headline">¶</a></h1>
+<h1>UserDefinedFunction<a class="headerlink" href="#userdefinedfunction" title="Link to this heading">¶</a></h1>
 <div class="toctree-wrapper compound">
 </div>
-<span class="target" id="module-psyneulink.core.components.functions.userdefinedfunction"></span><dl class="py class">
+<dl class="py class" id="module-psyneulink.core.components.functions.userdefinedfunction">
 <dt class="sig sig-object py" id="psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.components.functions.userdefinedfunction.</span></span><span class="sig-name descname"><span class="pre">UserDefinedFunction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">custom_function</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_variable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">owner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">psyneulink.core.components.functions.userdefinedfunction.</span></span><span class="sig-name descname"><span class="pre">UserDefinedFunction</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">custom_function</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_variable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">owner</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">stateful_parameter</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">pytorch_function_generator</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">kwargs</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction" title="Link to this definition">¶</a></dt>
 <dd><blockquote>
 <div><p id="udf-description">A UserDefinedFunction (UDF) is used to “wrap” a Python function or method, lamdba function,
 or an expression written in string format
@@ -216,8 +216,8 @@ correctly:</p>
 <li><p>If providing a Python function, method, or lambda function, it must have <strong>at least one argument</strong> (that can be a positional or a keyword argument);  this will be treated
 as the <code class="xref any docutils literal notranslate"><span class="pre">variable</span></code> attribute of the UDF’s <code class="xref any docutils literal notranslate"><span class="pre">function</span></code>.
 When the UDF calls the function or method that it wraps, an initial attempt is made to do so with <strong>variable</strong>
-as the name of the first argument; if that fails, it is called positionally.  The argument is always passed as a
-2d np.array, that may contain one or more items (elements in axis 0), depending upon the Component to which the
+as the name of the first argument; if that fails, it is called positionally.  The argument is always passed as an
+np.ndarray, that may contain one or more items (elements in axis 0), depending upon the Component to which the
 UDF is assigned.  It is the user’s responsibility to insure that the number of items expected in the first
 argument of the function or method is compatible with the circumstances in which it will be called.
 If providing a string expression, <strong>variable</strong> is optional. However, if <strong>variable</strong> is not included in
@@ -260,16 +260,16 @@ OutputPort that receives one more more <a class="reference internal" href="Gatin
 <p><strong>Assigning a custom function to a Mechanism</strong></p>
 <p id="udf-lambda-function-examples">The following example assigns a simple lambda function that returns the sum of the elements of a 1d array) to a
 <a class="reference internal" href="TransferMechanism.html"><span class="doc">TransferMechanism</span></a>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">psyneulink</span> <span class="k">as</span> <span class="nn">pnl</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">psyneulink</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pnl</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">default_variable</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">,</span><span class="mi">0</span><span class="p">]],</span>
 <span class="gp">... </span>                                  <span class="n">function</span><span class="o">=</span><span class="k">lambda</span> <span class="n">x</span><span class="p">:</span><span class="nb">sum</span><span class="p">(</span><span class="n">x</span><span class="p">[</span><span class="mi">0</span><span class="p">]))</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="nb">input</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
 <span class="go">array([[6]])</span>
 </pre></div>
 </div>
-<p>Note that the function treats its argument, x, as a 2d array, and accesses its first item for the calculation.
-This is because  the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.variable" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> of <code class="docutils literal notranslate"><span class="pre">my_mech</span></code> is defined in the <strong>size</strong> argument of
-its constructor as having a single item (a 1d array of length 3;  (see <a class="reference internal" href="Component.html#psyneulink.core.components.component.Component.size" title="psyneulink.core.components.component.Component.size"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">size</span></code></a>).  In the
+<p>Note that the function treats its argument, x, as at least a 2d array, and accesses its first item for the calculation.
+This is because  the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.variable" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> of <code class="docutils literal notranslate"><span class="pre">my_mech</span></code> is defined in the <strong>input_shapes</strong> argument of
+its constructor as having a single item (a 1d array of length 3;  (see <a class="reference internal" href="Component.html#psyneulink.core.components.component.Component.input_shapes" title="psyneulink.core.components.component.Component.input_shapes"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">input_shapes</span></code></a>).  In the
 following example, a function is defined for a Mechanism in which the variable has two items, that are summed by
 the function:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">default_variable</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">]],</span>
@@ -279,7 +279,7 @@ the function:</p>
 </pre></div>
 </div>
 <p id="udf-defined-function-examples">The <strong>function</strong> argument can also be assigned a function defined in Python:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">my_fct</span><span class="p">(</span><span class="n">variable</span><span class="p">):</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">my_fct</span><span class="p">(</span><span class="n">variable</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">variable</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span> <span class="o">+</span> <span class="n">variable</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">default_variable</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">]],</span>
 <span class="gp">... </span>                                  <span class="n">function</span><span class="o">=</span><span class="n">my_fct</span><span class="p">)</span>
@@ -288,7 +288,7 @@ the function:</p>
 <p>This will produce the same result as the last example.  This can be useful for assigning the function to more than
 one Component.</p>
 <p>More complicated functions, including ones with more than one parameter can also be used;  for example:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">my_sinusoidal_fct</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">]],</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">my_sinusoidal_fct</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">]],</span>
 <span class="gp">... </span>                      <span class="n">phase</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 <span class="gp">... </span>                      <span class="n">amplitude</span><span class="o">=</span><span class="mi">1</span><span class="p">):</span>
 <span class="gp">... </span>   <span class="n">frequency</span> <span class="o">=</span> <span class="nb">input</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
@@ -308,12 +308,12 @@ name it something else, that is fine.</p>
 with two elements (i.e. [0,0]), it is specified in the example as a 2d array with two items to make it clear that
 it matches the format of the <strong>default_variable</strong> for the ProcessingMechanism to which it will be assigned,
 which requires it be formatted this way (since the <a class="reference internal" href="Component.html#psyneulink.core.components.component.Component.variable" title="psyneulink.core.components.component.Component.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a> of all Components are converted
-to a 2d array).</p>
+to an array of two or more dimensions).</p>
 <p><code class="docutils literal notranslate"><span class="pre">my_sinusoidal_fct</span></code> also has two other arguments, <code class="docutils literal notranslate"><span class="pre">phase</span></code> and <code class="docutils literal notranslate"><span class="pre">amplitude</span></code>.   When it is assigned to
 <code class="docutils literal notranslate"><span class="pre">my_wave_mech</span></code>, those parameters are assigned to <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPorts</span></a> of <code class="docutils literal notranslate"><span class="pre">my_wave_mech</span></code>, which
 that be used to modify their values by <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignals</span></a> (see <code class="xref any docutils literal notranslate"><span class="pre">example</span> <span class="pre">below</span></code>).</p>
 <p id="udf-string-expression-function-examples">The <strong>function</strong> argument may also be an expression written as a string:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">function</span><span class="o">=</span><span class="s1">&#39;sum(variable, 2)&#39;</span><span class="p">)</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">function</span><span class="o">=</span><span class="s1">'sum(variable, 2)'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="p">[</span><span class="mi">1</span><span class="p">])</span>
 <span class="go">array([[3]])</span>
 </pre></div>
@@ -351,12 +351,12 @@ the function, as in the following example:</p>
 its value should be modulated by a <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignal</span></a>.</p>
 <p>Custom functions can be as elaborate as desired, and can even include other PsyNeuLink <a class="reference internal" href="Function.html"><span class="doc">Functions</span></a>
 indirectly, such as:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">psyneulink</span> <span class="k">as</span> <span class="nn">pnl</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">psyneulink</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pnl</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">L</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">Logistic</span><span class="p">(</span><span class="n">gain</span> <span class="o">=</span> <span class="mi">2</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">my_fct</span><span class="p">(</span><span class="n">variable</span><span class="p">):</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">my_fct</span><span class="p">(</span><span class="n">variable</span><span class="p">):</span>
 <span class="gp">... </span>    <span class="k">return</span> <span class="n">L</span><span class="p">(</span><span class="n">variable</span><span class="p">)</span> <span class="o">+</span> <span class="mi">2</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">size</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">function</span> <span class="o">=</span> <span class="n">my_fct</span><span class="p">)</span>
-<span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="nb">input</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>  
+<span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">input_shapes</span> <span class="o">=</span> <span class="mi">3</span><span class="p">,</span> <span class="n">function</span> <span class="o">=</span> <span class="n">my_fct</span><span class="p">)</span>
+<span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech</span><span class="o">.</span><span class="n">execute</span><span class="p">(</span><span class="nb">input</span> <span class="o">=</span> <span class="p">[</span><span class="mi">1</span><span class="p">,</span> <span class="mi">2</span><span class="p">,</span> <span class="mi">3</span><span class="p">])</span>
 <span class="go">array([[2.88079708, 2.98201379, 2.99752738]])</span>
 </pre></div>
 </div>
@@ -364,9 +364,9 @@ indirectly, such as:</p>
 <p>A custom function can also be assigned as the <a class="reference internal" href="Port.html#psyneulink.core.components.ports.port.Port_Base.function" title="psyneulink.core.components.ports.port.Port_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of an <a class="reference internal" href="InputPort.html"><span class="doc">InputPort</span></a> or <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPort</span></a>.
 For example, the following assigns <code class="docutils literal notranslate"><span class="pre">my_sinusoidal_fct</span></code> to the <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.function" title="psyneulink.core.components.ports.outputport.OutputPort.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of an OutputPort
 of <code class="docutils literal notranslate"><span class="pre">my_mech</span></code>, rather the Mechanism’s <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">my_wave_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">size</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">my_wave_mech</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">ProcessingMechanism</span><span class="p">(</span><span class="n">input_shapes</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
 <span class="gp">... </span>                                       <span class="n">function</span><span class="o">=</span><span class="n">pnl</span><span class="o">.</span><span class="n">Linear</span><span class="p">,</span>
-<span class="gp">... </span>                                       <span class="n">output_ports</span><span class="o">=</span><span class="p">[{</span><span class="n">pnl</span><span class="o">.</span><span class="n">NAME</span><span class="p">:</span> <span class="s1">&#39;SINUSOIDAL OUTPUT&#39;</span><span class="p">,</span>
+<span class="gp">... </span>                                       <span class="n">output_ports</span><span class="o">=</span><span class="p">[{</span><span class="n">pnl</span><span class="o">.</span><span class="n">NAME</span><span class="p">:</span> <span class="s1">'SINUSOIDAL OUTPUT'</span><span class="p">,</span>
 <span class="gp">... </span>                                                      <span class="n">pnl</span><span class="o">.</span><span class="n">VARIABLE</span><span class="p">:</span> <span class="p">[(</span><span class="n">pnl</span><span class="o">.</span><span class="n">OWNER_VALUE</span><span class="p">,</span> <span class="mi">0</span><span class="p">),</span><span class="n">pnl</span><span class="o">.</span><span class="n">EXECUTION_COUNT</span><span class="p">],</span>
 <span class="gp">... </span>                                                      <span class="n">pnl</span><span class="o">.</span><span class="n">FUNCTION</span><span class="p">:</span> <span class="n">my_sinusoidal_fct</span><span class="p">}])</span>
 </pre></div>
@@ -376,17 +376,18 @@ Below is an example plot of the output of the ‘SINUSOIDAL OUTPUT’ <a class="
 execution count increments, when the input to the mechanism is 0.005 for 1000 runs:</p>
 </div></blockquote>
 <figure class="align-default">
-<a class="reference internal image-reference" href="_images/sinusoid_005.png"><img alt="Sinusoid function" src="_images/sinusoid_005.png" style="width: 640.0px; height: 480.0px;" /></a>
+<a class="reference internal image-reference" href="_images/sinusoid_005.png"><img alt="Sinusoid function" src="_images/sinusoid_005.png" style="width: 640.0px; height: 480.0px;" />
+</a>
 </figure>
 <blockquote id="udf-modulatory-params-examples">
 <div><p>The parameters of a custom function assigned to an InputPort or OutputPort can also be used for <a class="reference internal" href="GatingMechanism.html#gatingmechanism-specifying-gating"><span class="std std-ref">gating</span></a>.  However, this requires that its <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">Modulatory Parameters</span></a> be specified
 (see <a class="reference internal" href="#udf-modulatory-params"><span class="std std-ref">above</span></a>). This can be done by including a <strong>params</strong> argument in the definition of
 the function itself:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span> <span class="nf">my_sinusoidal_fct</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">]],</span>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="k">def</span><span class="w"> </span><span class="nf">my_sinusoidal_fct</span><span class="p">(</span><span class="nb">input</span><span class="o">=</span><span class="p">[[</span><span class="mi">0</span><span class="p">],[</span><span class="mi">0</span><span class="p">]],</span>
 <span class="gp">... </span>                     <span class="n">phase</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 <span class="gp">... </span>                     <span class="n">amplitude</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-<span class="gp">... </span>                     <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="n">pnl</span><span class="o">.</span><span class="n">ADDITIVE_PARAM</span><span class="p">:</span><span class="s1">&#39;phase&#39;</span><span class="p">,</span>
-<span class="gp">... </span>                             <span class="n">pnl</span><span class="o">.</span><span class="n">MULTIPLICATIVE_PARAM</span><span class="p">:</span><span class="s1">&#39;amplitude&#39;</span><span class="p">}):</span>
+<span class="gp">... </span>                     <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="n">pnl</span><span class="o">.</span><span class="n">ADDITIVE_PARAM</span><span class="p">:</span><span class="s1">'phase'</span><span class="p">,</span>
+<span class="gp">... </span>                             <span class="n">pnl</span><span class="o">.</span><span class="n">MULTIPLICATIVE_PARAM</span><span class="p">:</span><span class="s1">'amplitude'</span><span class="p">}):</span>
 <span class="gp">... </span>   <span class="n">frequency</span> <span class="o">=</span> <span class="nb">input</span><span class="p">[</span><span class="mi">0</span><span class="p">]</span>
 <span class="gp">... </span>   <span class="n">t</span> <span class="o">=</span> <span class="nb">input</span><span class="p">[</span><span class="mi">1</span><span class="p">]</span>
 <span class="gp">... </span>   <span class="k">return</span> <span class="n">amplitude</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">sin</span><span class="p">(</span><span class="mi">2</span> <span class="o">*</span> <span class="n">np</span><span class="o">.</span><span class="n">pi</span> <span class="o">*</span> <span class="n">frequency</span> <span class="o">*</span> <span class="n">t</span> <span class="o">+</span> <span class="n">phase</span><span class="p">)</span>
@@ -396,8 +397,8 @@ the function itself:</p>
 <div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="n">my_sinusoidal_UDF</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">UserDefinedFunction</span><span class="p">(</span><span class="n">custom_function</span><span class="o">=</span><span class="n">my_sinusoidal_fct</span><span class="p">,</span>
 <span class="gp">... </span>                                            <span class="n">phase</span><span class="o">=</span><span class="mi">0</span><span class="p">,</span>
 <span class="gp">... </span>                                            <span class="n">amplitude</span><span class="o">=</span><span class="mi">1</span><span class="p">,</span>
-<span class="gp">... </span>                                            <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="n">pnl</span><span class="o">.</span><span class="n">ADDITIVE_PARAM</span><span class="p">:</span><span class="s1">&#39;phase&#39;</span><span class="p">,</span>
-<span class="gp">... </span>                                                    <span class="n">pnl</span><span class="o">.</span><span class="n">MULTIPLICATIVE_PARAM</span><span class="p">:</span><span class="s1">&#39;amplitude&#39;</span><span class="p">})</span>
+<span class="gp">... </span>                                            <span class="n">params</span><span class="o">=</span><span class="p">{</span><span class="n">pnl</span><span class="o">.</span><span class="n">ADDITIVE_PARAM</span><span class="p">:</span><span class="s1">'phase'</span><span class="p">,</span>
+<span class="gp">... </span>                                                    <span class="n">pnl</span><span class="o">.</span><span class="n">MULTIPLICATIVE_PARAM</span><span class="p">:</span><span class="s1">'amplitude'</span><span class="p">})</span>
 </pre></div>
 </div>
 <p>The <code class="docutils literal notranslate"><span class="pre">phase</span></code> and <code class="docutils literal notranslate"><span class="pre">amplitude</span></code> parameters of <code class="docutils literal notranslate"><span class="pre">my_sinusoidal_fct</span></code> can now be used as the
@@ -473,8 +474,25 @@ for details).</p>
 </dl>
 </div></blockquote>
 <dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._get_allowed_arguments">
+<span class="sig-name descname"><span class="pre">_get_allowed_arguments</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._get_allowed_arguments" title="Link to this definition">¶</a></dt>
+<dd><p>Returns a set of argument names that can be passed into
+__init__, directly or through params dictionaries</p>
+<dl class="simple">
+<dt>Includes:</dt><dd><ul class="simple">
+<li><p>all Parameter constructor_argument names</p></li>
+<li><p>all Parameter names except for those that have a
+constructor_argument</p></li>
+<li><p>all ParameterAlias names</p></li>
+<li><p>all other explicitly specified named arguments in __init__</p></li>
+</ul>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
 <dt class="sig sig-object py" id="psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._validate_params">
-<span class="sig-name descname"><span class="pre">_validate_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request_set</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_set</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._validate_params" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">_validate_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request_set</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_set</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._validate_params" title="Link to this definition">¶</a></dt>
 <dd><p>Validate params and assign validated values to targets,</p>
 <p>This performs top-level type validation of params</p>
 <p>This can be overridden by a subclass to perform more detailed checking (e.g., range, recursive, etc.)
@@ -487,14 +505,28 @@ It is called only if the parameter_validation attribute is <code class="xref any
 </dd>
 </dl>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
-<li><p><strong>validated</strong> (<em>dict</em><em> (</em><em>target_set</em><em>) </em><em>- repository of params that have been</em>) – </p></li>
-<li><p><strong>validated</strong> – </p></li>
+<li><p><strong>validated</strong> (<em>dict</em><em> (</em><em>target_set</em><em>) </em><em>- repository</em><em> of </em><em>params that have been</em>)</p></li>
+<li><p><strong>validated</strong></p></li>
 </ul>
 </dd>
-<dt class="field-even">Return none</dt>
+<dt class="field-even">Return none<span class="colon">:</span></dt>
 <dd class="field-even"><p></p></dd>
+</dl>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._initialize_parameters">
+<span class="sig-name descname"><span class="pre">_initialize_parameters</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="o"><span class="pre">**</span></span><span class="n"><span class="pre">param_defaults</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._initialize_parameters" title="Link to this definition">¶</a></dt>
+<dd><dl class="field-list simple">
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
+<dd class="field-odd"><ul class="simple">
+<li><p><strong>**param_defaults</strong> – maps Parameter names to their default</p></li>
+<li><p><strong>any</strong> (<em>values. Sets instance-level Parameters dynamically for</em>)</p></li>
+<li><p><strong>object.</strong> (<em>name that maps to a Parameter</em>)</p></li>
+</ul>
+</dd>
 </dl>
 </dd></dl>
 
@@ -536,7 +568,15 @@ It is called only if the parameter_validation attribute is <code class="xref any
           <div class="psyneulink-right-menu" id="psyneulink-right-menu">
             <div class="psyneulink-side-scroll" id="psyneulink-side-scroll-right">
               <ul>
-<li><a class="reference internal" href="#">UserDefinedFunction</a></li>
+<li><a class="reference internal" href="#">UserDefinedFunction</a><ul>
+<li><a class="reference internal" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction"><code class="docutils literal notranslate"><span class="pre">UserDefinedFunction</span></code></a><ul>
+<li><a class="reference internal" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._get_allowed_arguments"><code class="docutils literal notranslate"><span class="pre">UserDefinedFunction._get_allowed_arguments()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._validate_params"><code class="docutils literal notranslate"><span class="pre">UserDefinedFunction._validate_params()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.core.components.functions.userdefinedfunction.UserDefinedFunction._initialize_parameters"><code class="docutils literal notranslate"><span class="pre">UserDefinedFunction._initialize_parameters()</span></code></a></li>
+</ul>
+</li>
+</ul>
+</li>
 </ul>
 
             </div>
@@ -552,10 +592,11 @@ It is called only if the parameter_validation attribute is <code class="xref any
 
      
        <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
-         <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-         <script src="_static/jquery.js"></script>
-         <script src="_static/underscore.js"></script>
-         <script src="_static/doctools.js"></script>
+         <script src="_static/jquery.js?v=5d32c60e"></script>
+         <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+         <script src="_static/documentation_options.js?v=69462f6e"></script>
+         <script src="_static/doctools.js?v=9bcbadda"></script>
+         <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
      
 
   

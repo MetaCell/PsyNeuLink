@@ -6,11 +6,11 @@
 <!--[if gt IE 8]><!--> <html class="no-js" lang="en" > <!--<![endif]-->
 <head>
   <meta charset="utf-8">
-  <meta name="generator" content="Docutils 0.17.1: http://docutils.sourceforge.net/" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   
-  <title>LCControlMechanism &mdash; PsyNeuLink 0+untagged.16.gc7c172b documentation</title>
+  <title>LCControlMechanism &mdash; PsyNeuLink 0.9.0.0+3379.g561654c4a documentation</title>
   
 
   
@@ -101,7 +101,7 @@
               
               
                 <div class="version">
-                  0+untagged.16.gc7c172b
+                  0.9.0.0+3379
                 </div>
               
             
@@ -206,9 +206,9 @@
              <article itemprop="articleBody" id="psyneulink-article" class="psyneulink-article">
               
   <section id="module-psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism">
-<span id="lccontrolmechanism"></span><h1>LCControlMechanism<a class="headerlink" href="#module-psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism" title="Permalink to this headline">¶</a></h1>
+<span id="lccontrolmechanism"></span><h1>LCControlMechanism<a class="headerlink" href="#module-psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism" title="Link to this heading">¶</a></h1>
 <section id="contents">
-<h2>Contents<a class="headerlink" href="#contents" title="Permalink to this headline">¶</a></h2>
+<h2>Contents<a class="headerlink" href="#contents" title="Link to this heading">¶</a></h2>
 <blockquote>
 <div><ul class="simple">
 <li><p><a class="reference internal" href="#lccontrolmechanism-overview"><span class="std std-ref">Overview</span></a></p></li>
@@ -248,7 +248,7 @@
 </div></blockquote>
 </section>
 <section id="overview">
-<span id="lccontrolmechanism-overview"></span><h2>Overview<a class="headerlink" href="#overview" title="Permalink to this headline">¶</a></h2>
+<span id="lccontrolmechanism-overview"></span><h2>Overview<a class="headerlink" href="#overview" title="Link to this heading">¶</a></h2>
 <p>An LCControlMechanism is a <a class="reference internal" href="ControlMechanism.html"><span class="doc">ControlMechanism</span></a> that multiplicatively modulates the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of one or more <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanisms</span></a> (usually <a class="reference internal" href="TransferMechanism.html"><span class="doc">TransferMechanisms</span></a>).
 It implements an abstract model of the <a class="reference external" href="https://www.ncbi.nlm.nih.gov/pubmed/12371518">locus coeruleus (LC)</a> that
 uses an <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a> Function to generate its output.  This is modulated by a <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.mode_FitzHughNagumo" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.mode_FitzHughNagumo"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">mode</span></code></a> parameter that regulates its function between <a class="reference internal" href="#lccontrolmechanism-modes-of-operation"><span class="std std-ref">&quot;tonic&quot; and &quot;phasic&quot; modes of
@@ -258,37 +258,37 @@ using its <a class="reference internal" href="#psyneulink.library.components.mec
 coeruleus-norepinephrine (LC-NE) system.</p>
 </section>
 <section id="creating-an-lccontrolmechanism">
-<span id="lccontrolmechanism-creation"></span><h2>Creating an LCControlMechanism<a class="headerlink" href="#creating-an-lccontrolmechanism" title="Permalink to this headline">¶</a></h2>
+<span id="lccontrolmechanism-creation"></span><h2>Creating an LCControlMechanism<a class="headerlink" href="#creating-an-lccontrolmechanism" title="Link to this heading">¶</a></h2>
 <p>An LCControlMechanism can be created in any of the ways used to <a class="reference internal" href="ControlMechanism.html#controlmechanism-creation"><span class="std std-ref">create a ControlMechanism</span></a>.
 The following sections describe how to specify the inputs that drive the LCControlMechanism’s response, and the
 Mechanisms that it controls.</p>
 <section id="objectivemechanism-and-monitored-outputports">
-<span id="lccontrolmechanism-objectivemechanism-creation"></span><h3><em>ObjectiveMechanism and Monitored OutputPorts</em><a class="headerlink" href="#objectivemechanism-and-monitored-outputports" title="Permalink to this headline">¶</a></h3>
+<span id="lccontrolmechanism-objectivemechanism-creation"></span><h3><em>ObjectiveMechanism and Monitored OutputPorts</em><a class="headerlink" href="#objectivemechanism-and-monitored-outputports" title="Link to this heading">¶</a></h3>
 <p>If the <strong>objective_mechanism</strong> argument is specified then, as with a standard ControlMechanism, the specified
 <a class="reference internal" href="ObjectiveMechanism.html"><span class="doc">ObjectiveMechanism</span></a> is assigned to its <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a> attribute. The
-<a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of the ObjectiveMechanism’s <em>OUTCOME</em> <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPort</span></a> must be a scalar (that is used as the
+<a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of the ObjectiveMechanism’s <em>OUTCOME</em> <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPort</span></a> must be a scalar, that is used as the
 input to the LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> to drive its <a class="reference internal" href="#lccontrolmechanism-modes-of-operation"><span class="std std-ref">phasic response</span></a>.  An ObjectiveMechanism can also be constructed automatically, by specifying
-<strong>objective_mechanism</strong> as True; that is assigned a <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.CombineMeans" title="psyneulink.core.components.functions.combinationfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a> Function  as its <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> (see <a class="reference internal" href="#lccontrolmechanism-objectivemechanism"><span class="std std-ref">ObjectiveMechanism</span></a>).</p>
+<strong>objective_mechanism</strong> as True; that is assigned a <a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.CombineMeans" title="psyneulink.core.components.functions.transformfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a> Function  as its <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> (see <a class="reference internal" href="#lccontrolmechanism-objectivemechanism"><span class="std std-ref">ObjectiveMechanism</span></a>).</p>
 <p>If an ObjectiveMechanism is assigned to the LCControlMechanism (whether by specifying one explicitly or that it be
 created automatically), the LCControlMechanism receives its input from that ObjectiveMechanism, which receives its
 input from any <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPorts</span></a> specified in <strong>monitor_for_control</strong> argument of the constructor for
 LCControlMechanism.</p>
 </section>
 <section id="mechanisms-to-modulate">
-<span id="lccontrolmechanism-modulated-mechanisms"></span><h3><em>Mechanisms to Modulate</em><a class="headerlink" href="#mechanisms-to-modulate" title="Permalink to this headline">¶</a></h3>
+<span id="lccontrolmechanism-modulated-mechanisms"></span><h3><em>Mechanisms to Modulate</em><a class="headerlink" href="#mechanisms-to-modulate" title="Link to this heading">¶</a></h3>
 <p>The Mechanisms to be modulated by an LCControlMechanism are specified in the <strong>modulated_mechanisms</strong> argument of its
 constructor. An LCControlMechanism controls a <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a> by modifying the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of the Mechanism’s <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>.  Therefore, any Mechanism
 specified for control by an LCControlMechanism must be either a <a class="reference internal" href="ProcessingMechanism.html"><span class="doc">ProcessingMechanism</span></a>, or a Mechanism that uses as its
-<a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> a class of <a class="reference internal" href="Function.html"><span class="doc">Function</span></a> that implements a <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a>.  The <strong>modulate_mechanisms</strong> argument must be either a list of such Mechanisms, or
-a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> (to modulate all of the <a class="reference internal" href="ProcessingMechanism.html"><span class="doc">ProcessingMechanisms</span></a> in a Composition – see below).
-see below). If a Mechanism specified in the <strong>modulated_mechanisms</strong> argument does not implement a multiplicative_param,
-it is ignored. A <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjection</span></a> is automatically created that projects from the LCControlMechanism to the
+<a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> a class of <a class="reference internal" href="Function.html"><span class="doc">Function</span></a> that implements a <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a>. If a Mechanism specified in the <strong>modulated_mechanisms</strong> argument does not implement a
+multiplicative_param, it is ignored. The <strong>modulate_mechanisms</strong> argument must be either a list of suitable Mechanisms,
+or a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> (to modulate all of the <a class="reference internal" href="ProcessingMechanism.html"><span class="doc">ProcessingMechanisms</span></a> in a Composition – see below).
+A <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjection</span></a> is automatically created that projects from the LCControlMechanism to the
 <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a> for the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of every Mechanism specified in the
-<strong>modulated_mechanisms</strong> argument.  The Mechanisms modulated by an LCControlMechanism are listed in its
+<strong>modulated_mechanisms</strong> argument. The Mechanisms modulated by an LCControlMechanism are listed in its
 <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">modulated_mechanisms</span></code></a> attribute).</p>
-<p>If <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> is assigned as the value of <strong>modulate_mechanisms</strong>, then the LCControlMechanism will modulate all
+<p>If a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> is assigned as the value of <strong>modulate_mechanisms</strong>, then the LCControlMechanism will modulate all
 of the <a class="reference internal" href="ProcessingMechanisms.html"><span class="doc">Processing Mechanisms</span></a> in that Composition, with the exception of any <a class="reference internal" href="ObjectiveMechanism.html"><span class="doc">ObjectiveMechanism</span></a>s that are assigned
-a the <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a> of another <a class="reference internal" href="ControlMechanism.html"><span class="doc">ControlMechanism</span></a>.  Note that only the
+as the <a class="reference internal" href="ControlMechanism.html#psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism" title="psyneulink.core.components.mechanisms.modulatory.control.controlmechanism.ControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a> of another <a class="reference internal" href="ControlMechanism.html"><span class="doc">ControlMechanism</span></a>.  Note that only the
 Mechanisms that already belong to that Composition are included at the time the LCControlMechanism is constructed.
 Therefore, to include <em>all</em> Mechanisms in the Composition at the time it is run, the LCControlMechanism should be
 constructed and <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.add_node" title="psyneulink.core.compositions.composition.Composition.add_node"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">added</span> <span class="pre">to</span> <span class="pre">the</span> <span class="pre">Composition</span> <span class="pre">using</span> <span class="pre">the</span> <span class="pre">Composition's</span> <span class="pre">`add_node</span></code></a> method) after all
@@ -296,19 +296,20 @@ of the other Mechanisms have been added.</p>
 </section>
 </section>
 <section id="structure">
-<span id="lccontrolmechanism-structure"></span><h2>Structure<a class="headerlink" href="#structure" title="Permalink to this headline">¶</a></h2>
+<span id="lccontrolmechanism-structure"></span><h2>Structure<a class="headerlink" href="#structure" title="Link to this heading">¶</a></h2>
 <section id="input">
-<span id="lccontrolmechanism-input"></span><h3><em>Input</em><a class="headerlink" href="#input" title="Permalink to this headline">¶</a></h3>
+<span id="lccontrolmechanism-input"></span><h3><em>Input</em><a class="headerlink" href="#input" title="Link to this heading">¶</a></h3>
 <p>An LCControlMechanism has a single (primary) <a class="reference internal" href="InputPort.html#inputport-primary"><span class="std std-ref">InputPort</span></a>, the <a class="reference internal" href="InputPort.html#psyneulink.core.components.ports.inputport.InputPort.value" title="psyneulink.core.components.ports.inputport.InputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of
 which is a scalar that is provided by a <a class="reference internal" href="MappingProjection.html"><span class="doc">MappingProjection</span></a> from the <em>OUTCOME</em> <a class="reference internal" href="ObjectiveMechanism.html#objectivemechanism-output"><span class="std std-ref">OutputPort</span></a>
 of the LCControlMechanism’s <a class="reference internal" href="ObjectiveMechanism.html"><span class="doc">ObjectiveMechanism</span></a>.  That value is used as the input to the LCControlMechanism’s
 <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>, which drives its <a class="reference internal" href="#lccontrolmechanism-modes-of-operation"><span class="std std-ref">phasic response</span></a>.</p>
 <section id="objectivemechanism">
-<span id="lccontrolmechanism-objectivemechanism"></span><h4>ObjectiveMechanism<a class="headerlink" href="#objectivemechanism" title="Permalink to this headline">¶</a></h4>
-<p>If an ObjectiveMechanism is <code class="xref any docutils literal notranslate"><span class="pre">automatically</span> <span class="pre">created</span></code> specified the
+<span id="lccontrolmechanism-objectivemechanism"></span><h4>ObjectiveMechanism<a class="headerlink" href="#objectivemechanism" title="Link to this heading">¶</a></h4>
+<p>If an ObjectiveMechanism is <a class="reference internal" href="#lccontrolmechanism-objectivemechanism-creation"><span class="std std-ref">automatically created</span></a> for an
+LCControlMechanism, it receives its inputs from the <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPort(s)</span></a> specified the
 <strong>monitor_for_control</strong> argument of the LCControlMechanism constructor, or the <strong>montiored_output_ports</strong> argument
 of the LCControlMechanism’s <a class="reference internal" href="ControlMechanism.html#controlmechanism-objectivemechanism"><span class="std std-ref">ObjectiveMechanism</span></a>.  By default, the
-ObjectiveMechanism is assigned a <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.CombineMeans" title="psyneulink.core.components.functions.combinationfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a> Function with a default <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.LinearCombination.operation" title="psyneulink.core.components.functions.combinationfunctions.LinearCombination.operation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">operation</span></code></a> of
+ObjectiveMechanism is assigned a <a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.CombineMeans" title="psyneulink.core.components.functions.transformfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a> Function with a default <a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.LinearCombination.operation" title="psyneulink.core.components.functions.transformfunctions.LinearCombination.operation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">operation</span></code></a> of
 <em>SUM</em>; this takes the mean of each array that the ObjectiveMechanism receives from the <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of
 each of the OutputPorts that it monitors, and returns the sum of these means.  The <a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort.value" title="psyneulink.core.components.ports.outputport.OutputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of
 each OutputPort can be weighted (multiplicatively and/or exponentially), by specifying this in the
@@ -319,30 +320,32 @@ argument of the LCControlMechanism’s constructor.</p>
 <p class="admonition-title">Note</p>
 <p>If an <a class="reference internal" href="ObjectiveMechanism.html"><span class="doc">ObjectiveMechanism</span></a> is specified in the <strong>objective_mechanism</strong> argument of the LCControlMechanism’s
 constructor, then its attribute values (including any defaults) override those used by a LCControlMechanism for
-creating its <code class="xref any docutils literal notranslate"><span class="pre">objective_mechanism</span></code>.  In particular, whereas an
-ObjectiveMechanism uses <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.LinearCombination" title="psyneulink.core.components.functions.combinationfunctions.LinearCombination"><code class="xref any py py-class docutils literal notranslate"><span class="pre">LinearCombination</span></code></a> as the default for its <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>,
-an LCControlMechanism uses <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.CombineMeans" title="psyneulink.core.components.functions.combinationfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a> as the <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of its <code class="xref any docutils literal notranslate"><span class="pre">objective_mechanism</span></code>.  As a consequence, if an ObjectiveMechanism is explicitly specified in
+creating its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a>.  In particular, whereas an
+ObjectiveMechanism uses <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.TransferWithCosts.Parameters.LinearCombination" title="psyneulink.core.components.functions.nonstateful.transferfunctions.TransferWithCosts.Parameters.LinearCombination"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">LinearCombination</span></code></a> as the default for its <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>,
+an LCControlMechanism uses <a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.CombineMeans" title="psyneulink.core.components.functions.transformfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a> as the <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a>.  As a consequence, if an ObjectiveMechanism is explicitly specified in
 the LCControlMechanism’s <strong>objective_mechanism</strong> argument, and its <strong>function</strong> argument is not also
-explicitly specified as <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.CombineMeans" title="psyneulink.core.components.functions.combinationfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a>, then <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.LinearCombination" title="psyneulink.core.components.functions.combinationfunctions.LinearCombination"><code class="xref any py py-class docutils literal notranslate"><span class="pre">LinearCombination</span></code></a> will be used for the ObjectiveMechanism’s <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>.  To insure that <a class="reference internal" href="CombinationFunctions.html#psyneulink.core.components.functions.combinationfunctions.CombineMeans" title="psyneulink.core.components.functions.combinationfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a> is used, it must be specified explicitly in the
+explicitly specified as <a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.CombineMeans" title="psyneulink.core.components.functions.transformfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a>, then <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.TransferWithCosts.Parameters.LinearCombination" title="psyneulink.core.components.functions.nonstateful.transferfunctions.TransferWithCosts.Parameters.LinearCombination"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">LinearCombination</span></code></a> will be used for the ObjectiveMechanism’s <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>.  To insure that <a class="reference internal" href="TransformFunctions.html#psyneulink.core.components.functions.transformfunctions.CombineMeans" title="psyneulink.core.components.functions.transformfunctions.CombineMeans"><code class="xref any py py-class docutils literal notranslate"><span class="pre">CombineMeans</span></code></a> is used, it must be specified explicitly in the
 <strong>function</strong> argument of the constructor for the ObjectiveMechanism (for an example of a similar condition
 see example under <code class="xref any docutils literal notranslate"><span class="pre">ControlMechanism_ObjectiveMechanism_Function</span></code>).</p>
 </div>
-<p>The ObjectiveFunction is listed in the LCControlMechanism’s <code class="xref any docutils literal notranslate"><span class="pre">objective_mechanism</span></code> attribute.  The OutputPorts it monitors are listed in the
+<p>The ObjectiveFunction is listed in the LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a> attribute.  The OutputPorts it monitors are listed in the
 ObjectiveMechanism’s <code class="xref any docutils literal notranslate"><span class="pre">monitored_output_ports</span></code> attribute) as well as the
 LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitor_for_control" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitor_for_control"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">monitor_for_control</span></code></a> attribute.  These can be
 displayed using the LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">show</span></code></a> method.</p>
 </section>
 </section>
 <section id="function">
-<span id="lccontrolmechanism-function"></span><h3><em>Function</em><a class="headerlink" href="#function" title="Permalink to this headline">¶</a></h3>
+<span id="lccontrolmechanism-function"></span><h3><em>Function</em><a class="headerlink" href="#function" title="Link to this heading">¶</a></h3>
 <p>An LCControlMechanism uses the <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a> as its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>; this
 implements a <a class="reference external" href="https://en.wikipedia.org/wiki/FitzHugh–Nagumo_model">FitzHugh-Nagumo model</a> often used to describe
 the spiking of a neuron, but in this case the population activity of the LC (see <a class="reference external" href="http://www.sciencedirect.com/science/article/pii/S0893608002000552?via%3Dihub">Gilzenrat et al., 2002</a>). The <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a>
 Function of an LCControlMechanism takes a scalar as its <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator.variable" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator.variable"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">variable</span></code></a>, received from
-the <a class="reference internal" href="#lccontrolmechanism-input"><span class="std std-ref">input</span></a> to the LCControlMechanism, and the result serves as the <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a> for the LCControlMechanism. All of the parameters of the
-<a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a> function are accessible as attributes of the LCControlMechanism.</p>
+the <a class="reference internal" href="#lccontrolmechanism-input"><span class="std std-ref">input</span></a> to the LCControlMechanism, and the result serves as the basis for the
+<a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a> for the LCControlMechanism (see
+<a class="reference internal" href="#lccontrolmechanism-output"><span class="std std-ref">Output</span></a> below. All of the parameters of the <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a> function are accessible
+as attributes of the LCControlMechanism.</p>
 <section id="lc-modes-of-operation">
-<span id="lccontrolmechanism-modes-of-operation"></span><h4>LC Modes of Operation<a class="headerlink" href="#lc-modes-of-operation" title="Permalink to this headline">¶</a></h4>
+<span id="lccontrolmechanism-modes-of-operation"></span><h4>LC Modes of Operation<a class="headerlink" href="#lc-modes-of-operation" title="Link to this heading">¶</a></h4>
 <p>The <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator.mode" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator.mode"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">mode</span></code></a> parameter of the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a> Function
 regulates its operation between <a class="reference external" href="https://www.ncbi.nlm.nih.gov/pubmed/8027789">“tonic” and “phasic” modes</a>:</p>
 <blockquote>
@@ -361,24 +364,33 @@ and inducing a much sharper response of the Mechanisms it controls to their inpu
 </section>
 </section>
 <section id="output">
-<span id="lccontrolmechanism-output"></span><h3><em>Output</em><a class="headerlink" href="#output" title="Permalink to this headline">¶</a></h3>
-<p>An LCControlMechanism has a single <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignal</span></a>, that uses its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a> (the scalar value generated by its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>)
-to modulate the function of the Mechanism(s) it controls.  The ControlSignal is assigned a <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjection</span></a> to the
-<a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a> for the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> for each of those Mechanisms.  The Mechanisms modulated by an LCControlMechanism are listed
-in its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">modulated_mechanisms</span></code></a> attribute) and can be displayed using its
-<a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show"><code class="xref py py-func docutils literal notranslate"><span class="pre">show</span></code></a> method.</p>
+<span id="lccontrolmechanism-output"></span><h3><em>Output</em><a class="headerlink" href="#output" title="Link to this heading">¶</a></h3>
+<p>An LCControlMechanism has a single <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignal</span></a> that uses Mechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a> to modulate the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of the Mechanisms
+it controls. The <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a> is value returned by executing the
+LCControlMechanism (computed from the values returned by its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>; see
+<a class="reference internal" href="#lccontrolmechanism-execution"><span class="std std-ref">Execution</span></a> below).  The LCControlMechanism’s ControlSignal is assigned a <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjection</span></a>
+to the <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a> for the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of each of the Mechanisms it modulates, and uses the LCControlMechanism’s
+<a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a> to modulate those parameters.  The Mechanisms modulated
+by an LCControlMechanism are listed in its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">modulated_mechanisms</span></code></a> attribute)
+and can be displayed using its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show"><code class="xref any py py-meth docutils literal notranslate"><span class="pre">show</span></code></a> method.</p>
+<blockquote>
+<div><div class="admonition warning">
+<p class="admonition-title">Warning</p>
+<p>The <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.value" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of an LCControlMechanism is <em>not</em> the same as its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a> nor <code class="xref any docutils literal notranslate"><span class="pre">its</span> <span class="pre">output_values</span></code> attribute
+(see descriptions of those attributes for details).</p>
+</div>
+</div></blockquote>
 </section>
 </section>
 <section id="execution">
-<span id="lccontrolmechanism-execution"></span><h2>Execution<a class="headerlink" href="#execution" title="Permalink to this headline">¶</a></h2>
+<span id="lccontrolmechanism-execution"></span><h2>Execution<a class="headerlink" href="#execution" title="Link to this heading">¶</a></h2>
 <p>An LCControlMechanism executes within a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> at a point specified in the Composition’s <a class="reference internal" href="Scheduler.html"><span class="doc">Scheduler</span></a> or, if it
 is the <a class="reference internal" href="Composition.html#psyneulink.core.compositions.composition.Composition.controller" title="psyneulink.core.compositions.composition.Composition.controller"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">controller</span></code></a> for a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a>, after all of the other Mechanisms in the Composition
-have <a class="reference internal" href="Composition.html#composition-execution"><span class="std std-ref">executed</span></a> in a <a class="reference internal" href="Time.html#psyneulink.core.scheduling.time.TimeScale.TRIAL" title="psyneulink.core.scheduling.time.TimeScale.TRIAL"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">TRIAL</span></code></a>. It’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>
+have <a class="reference internal" href="Composition.html#composition-execution"><span class="std std-ref">executed</span></a> in a <a class="reference internal" href="Time.html#psyneulink.core.scheduling.time.TimeScale.TRIAL" title="psyneulink.core.scheduling.time.TimeScale.TRIAL"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">TRIAL</span></code></a>. its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a>
 takes the <a class="reference internal" href="InputPort.html#psyneulink.core.components.ports.inputport.InputPort.value" title="psyneulink.core.components.ports.inputport.InputPort.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> of the LCControlMechanism’s <a class="reference internal" href="InputPort.html#inputport-primary"><span class="std std-ref">primary InputPort</span></a> as its input,
 and generates a response – under the influence of its <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator.mode" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator.mode"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">mode</span></code></a> parameter – that is
-assigned as the <code class="xref any docutils literal notranslate"><span class="pre">allocation</span></code> of its <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignals</span></a>.  The latter are
-used by its <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjections</span></a> to modulate the response – in the next <a class="reference internal" href="Time.html#psyneulink.core.scheduling.time.TimeScale.TRIAL" title="psyneulink.core.scheduling.time.TimeScale.TRIAL"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">TRIAL</span></code></a>
-of execution – of the Mechanisms the LCControlMechanism controls.</p>
+assigned as the <a class="reference internal" href="ControlSignal.html#psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal.allocation" title="psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal.allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">allocation</span></code></a> of its <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignals</span></a>.
+The latter are used by its <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjections</span></a> to modulate the response – in the next <a class="reference internal" href="Time.html#psyneulink.core.scheduling.time.TimeScale.TRIAL" title="psyneulink.core.scheduling.time.TimeScale.TRIAL"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">TRIAL</span></code></a> of execution – of the Mechanisms the LCControlMechanism controls.</p>
 <div class="admonition note">
 <p class="admonition-title">Note</p>
 <p>A <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a> that receives a <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjection</span></a> does not update its value until its owner Mechanism executes
@@ -388,15 +400,15 @@ executed.</p>
 </div>
 <p class="rubric" id="lccontrolmechanism-examples">Examples</p>
 <p>The following example generates an LCControlMechanism that modulates the function of two TransferMechanisms, one that
-uses a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Linear" title="psyneulink.core.components.functions.transferfunctions.Linear"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Linear</span></code></a> function and the other a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Logistic" title="psyneulink.core.components.functions.transferfunctions.Logistic"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Logistic</span></code></a> function:</p>
-<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span> <span class="nn">psyneulink</span> <span class="k">as</span> <span class="nn">pnl</span>
+uses a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Linear" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Linear"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Linear</span></code></a> function and the other a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Logistic</span></code></a> function:</p>
+<div class="highlight-default notranslate"><div class="highlight"><pre><span></span><span class="gp">&gt;&gt;&gt; </span><span class="kn">import</span><span class="w"> </span><span class="nn">psyneulink</span><span class="w"> </span><span class="k">as</span><span class="w"> </span><span class="nn">pnl</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech_1</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">TransferMechanism</span><span class="p">(</span><span class="n">function</span><span class="o">=</span><span class="n">pnl</span><span class="o">.</span><span class="n">Linear</span><span class="p">,</span>
-<span class="gp">... </span>                                  <span class="n">name</span><span class="o">=</span><span class="s1">&#39;my_linear_mechanism&#39;</span><span class="p">)</span>
+<span class="gp">... </span>                                  <span class="n">name</span><span class="o">=</span><span class="s1">'my_linear_mechanism'</span><span class="p">)</span>
 <span class="gp">&gt;&gt;&gt; </span><span class="n">my_mech_2</span> <span class="o">=</span> <span class="n">pnl</span><span class="o">.</span><span class="n">TransferMechanism</span><span class="p">(</span><span class="n">function</span><span class="o">=</span><span class="n">pnl</span><span class="o">.</span><span class="n">Logistic</span><span class="p">,</span>
-<span class="gp">... </span>                                  <span class="n">name</span><span class="o">=</span><span class="s1">&#39;my_logistic_mechanism&#39;</span><span class="p">)</span>
+<span class="gp">... </span>                                  <span class="n">name</span><span class="o">=</span><span class="s1">'my_logistic_mechanism'</span><span class="p">)</span>
 
 <span class="gp">&gt;&gt;&gt; </span><span class="n">LC</span> <span class="o">=</span> <span class="n">LCControlMechanism</span><span class="p">(</span><span class="n">modulated_mechanisms</span><span class="o">=</span><span class="p">[</span><span class="n">my_mech_1</span><span class="p">,</span> <span class="n">my_mech_2</span><span class="p">],</span>
-<span class="gp">... </span>                        <span class="n">name</span><span class="o">=</span><span class="s1">&#39;my_LC&#39;</span><span class="p">)</span>
+<span class="gp">... </span>                        <span class="n">name</span><span class="o">=</span><span class="s1">'my_LC'</span><span class="p">)</span>
 </pre></div>
 </div>
 <p>Calling <code class="xref any docutils literal notranslate"><span class="pre">LC.show()</span></code> generates the following report:</p>
@@ -409,23 +421,26 @@ uses a <a class="reference internal" href="TransferFunctions.html#psyneulink.cor
     <span class="n">my_linear_mechanism</span><span class="p">:</span> <span class="n">slope</span>
 </pre></div>
 </div>
-<p>Note that the LCControlMechanism controls the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of each Mechanism:  the <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Logistic.gain" title="psyneulink.core.components.functions.transferfunctions.Logistic.gain"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">gain</span></code></a> parameter for <code class="docutils literal notranslate"><span class="pre">my_mech_1</span></code>, since it uses
-a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Logistic" title="psyneulink.core.components.functions.transferfunctions.Logistic"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Logistic</span></code></a> Function; and the <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Linear.slope" title="psyneulink.core.components.functions.transferfunctions.Linear.slope"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">slope</span></code></a> parameter for <code class="docutils literal notranslate"><span class="pre">my_mech_2</span></code>, since it uses a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.transferfunctions.Linear" title="psyneulink.core.components.functions.transferfunctions.Linear"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Linear</span></code></a> Function.</p>
+<p>Note that the LCControlMechanism controls the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of the <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of each Mechanism:  the <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic.gain" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic.gain"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">gain</span></code></a> parameter for <code class="docutils literal notranslate"><span class="pre">my_mech_1</span></code>, since it uses
+a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Logistic"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Logistic</span></code></a> Function; and the <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Linear.slope" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Linear.slope"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">slope</span></code></a> parameter for <code class="docutils literal notranslate"><span class="pre">my_mech_2</span></code>, since it uses a <a class="reference internal" href="TransferFunctions.html#psyneulink.core.components.functions.nonstateful.transferfunctions.Linear" title="psyneulink.core.components.functions.nonstateful.transferfunctions.Linear"><code class="xref any py py-class docutils literal notranslate"><span class="pre">Linear</span></code></a> Function.</p>
 </section>
 <section id="class-reference">
-<span id="lccontrolmechanism-class-reference"></span><h2>Class Reference<a class="headerlink" href="#class-reference" title="Permalink to this headline">¶</a></h2>
+<span id="lccontrolmechanism-class-reference"></span><h2>Class Reference<a class="headerlink" href="#class-reference" title="Link to this heading">¶</a></h2>
+</section>
 <dl class="py class">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism">
-<em class="property"><span class="pre">class</span> </em><span class="sig-prename descclassname"><span class="pre">psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.</span></span><span class="sig-name descname"><span class="pre">LCControlMechanism</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="pre">modulated_mechanisms=None</span></em>, <em class="sig-param"><span class="pre">initial_w_FitzHughNagumo=0.0</span></em>, <em class="sig-param"><span class="pre">initial_v_FitzHughNagumo=0.0</span></em>, <em class="sig-param"><span class="pre">time_step_size_FitzHughNagumo=0.05</span></em>, <em class="sig-param"><span class="pre">t_0_FitzHughNagumo=0.0</span></em>, <em class="sig-param"><span class="pre">a_v_FitzHughNagumo=-1/3</span></em>, <em class="sig-param"><span class="pre">b_v_FitzHughNagumo=0.0</span></em>, <em class="sig-param"><span class="pre">c_v_FitzHughNagumo=1.0</span></em>, <em class="sig-param"><span class="pre">d_v_FitzHughNagumo=0.0</span></em>, <em class="sig-param"><span class="pre">e_v_FitzHughNagumo=-1.0</span></em>, <em class="sig-param"><span class="pre">f_v_FitzHughNagumo=1.0</span></em>, <em class="sig-param"><span class="pre">threshold_FitzHughNagumo=-1.0</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">time_constant_v_FitzHughNagumo=1.0</span></em>, <em class="sig-param"><span class="pre">a_w_FitzHughNagumo=1.0</span></em>, <em class="sig-param"><span class="pre">b_w_FitzHughNagumo=-0.8</span></em>, <em class="sig-param"><span class="pre">c_w_FitzHughNagumo=0.7</span></em>, <em class="sig-param"><span class="pre">mode_FitzHughNagumo=1.0</span></em>, <em class="sig-param"><span class="pre">uncorrelated_activity_FitzHughNagumo=0.0</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">time_constant_w_FitzHughNagumo</span> <span class="pre">=</span> <span class="pre">12.5</span></em>, <em class="sig-param"><span class="pre">integration_method=&quot;RK4&quot;</span>&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160;&#160; <span class="pre">base_level_gain=0.5</span></em>, <em class="sig-param"><span class="pre">scaling_factor_gain=3.0</span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">class</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.</span></span><span class="sig-name descname"><span class="pre">LCControlMechanism</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">default_variable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">default_allocation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">objective_mechanism</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">True</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">monitor_for_control</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modulated_mechanisms</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">modulation</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">integration_method</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">'RK4'</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_w_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">initial_v_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_step_size_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.05</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">t_0_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a_v_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-0.3333333333333333</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_v_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_v_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">d_v_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">e_v_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">f_v_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_constant_v_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">a_w_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">b_w_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-0.8</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">c_w_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.7</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">threshold_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">-1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">time_constant_w_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">12.5</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">mode_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">1.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">uncorrelated_activity_FitzHughNagumo</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">0.0</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">base_level_gain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">scaling_factor_gain</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">name</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">prefs</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism" title="Link to this definition">¶</a></dt>
 <dd><p>Subclass of <a class="reference internal" href="ControlMechanism.html"><span class="doc">ControlMechanism</span></a> that modulates the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of the
 <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of one or more <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanisms</span></a>.
 See <a class="reference internal" href="ControlMechanism.html#controlmechanism-class-reference"><span class="std std-ref">ControlMechanism</span></a> for additional arguments and attributes.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Parameters</dt>
+<dt class="field-odd">Parameters<span class="colon">:</span></dt>
 <dd class="field-odd"><ul class="simple">
 <li><p><strong>modulated_mechanisms</strong> (List[<a class="reference internal" href="Mechanism.html"><span class="doc">Mechanism</span></a>] or <em>ALL</em>) – specifies the Mechanisms to be modulated by the LCControlMechanism. If it is a list, every item must be a
-Mechanism with a <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> that implements a <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a>;  alternatively the keyword <em>ALL</em> can be used to specify all of the
-<a class="reference internal" href="ProcessingMechanism.html"><span class="doc">ProcessingMechanisms</span></a> in the Composition(s) to which the LCControlMechanism  belongs.</p></li>
+Mechanism with a <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> that implements a <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a>;  alternatively a <a class="reference internal" href="Composition.html"><span class="doc">Composition</span></a> can be specified, in which case the
+LCControlMechanism will modulate all of the suitable <a class="reference internal" href="ProcessingMechanism.html"><span class="doc">ProcessingMechanisms</span></a> in the
+Composition that have been added to it up to the point at which the LCControlMechanism is constructed (see
+<a class="reference internal" href="#lccontrolmechanism-modulated-mechanisms"><span class="std std-ref">Mechanisms to Modulate</span></a> for additional information).</p></li>
 <li><p><strong>initial_w_FitzHughNagumo</strong> (<em>float : default 0.0</em>) – sets <code class="xref any docutils literal notranslate"><span class="pre">initial_w</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p></li>
 <li><p><strong>initial_v_FitzHughNagumo</strong> (<em>float : default 0.0</em>) – sets <code class="xref any docutils literal notranslate"><span class="pre">initial_v</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p></li>
 <li><p><strong>time_step_size_FitzHughNagumo</strong> (<em>float : default 0.0</em>) – sets <code class="xref any docutils literal notranslate"><span class="pre">time_step_size</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p></li>
@@ -466,11 +481,11 @@ applies to each of the mechanisms it modulates</p>
 </dl>
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitor_for_control">
-<span class="sig-name descname"><span class="pre">monitor_for_control</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitor_for_control" title="Permalink to this definition">¶</a></dt>
-<dd><p>list of the <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPorts</span></a> that project to <code class="xref any docutils literal notranslate"><span class="pre">objective_mechanism</span></code> (and also listed in the ObjectiveMechanism’s <code class="xref any docutils literal notranslate"><span class="pre">monitored_output_ports</span></code> attribute);  these are used by the ObjectiveMechanism to
+<span class="sig-name descname"><span class="pre">monitor_for_control</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitor_for_control" title="Link to this definition">¶</a></dt>
+<dd><p>list of the <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPorts</span></a> that project to <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a> (and also listed in the ObjectiveMechanism’s <code class="xref any docutils literal notranslate"><span class="pre">monitored_output_ports</span></code> attribute);  these are used by the ObjectiveMechanism to
 generate the ControlMechanism’s <a class="reference internal" href="ControlMechanism.html#controlmechanism-input"><span class="std std-ref">input</span></a>, which drives the <a class="reference internal" href="#lccontrolmechanism-modes-of-operation"><span class="std std-ref">phasic response</span></a> of its <code class="xref any docutils literal notranslate"><span class="pre">function</span></code>.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>List[<a class="reference internal" href="OutputPort.html#psyneulink.core.components.ports.outputport.OutputPort" title="psyneulink.core.components.ports.outputport.OutputPort">OutputPort</a>]</p>
 </dd>
 </dl>
@@ -478,27 +493,41 @@ generate the ControlMechanism’s <a class="reference internal" href="ControlMec
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitored_output_ports_weights_and_exponents">
-<span class="sig-name descname"><span class="pre">monitored_output_ports_weights_and_exponents</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitored_output_ports_weights_and_exponents" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">monitored_output_ports_weights_and_exponents</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitored_output_ports_weights_and_exponents" title="Link to this definition">¶</a></dt>
 <dd><p>each tuple in the list contains the weight and exponent associated with a corresponding item of
 <code class="xref any docutils literal notranslate"><span class="pre">monitored_output_ports</span></code>;  these are the same as those in
-the <code class="xref any docutils literal notranslate"><span class="pre">monitored_output_ports_weights_and_exponents</span></code> attribute of the <code class="xref any docutils literal notranslate"><span class="pre">objective_mechanism</span></code>, and are used by the ObjectiveMechanism’s <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> to parametrize the contribution made to its output by each of the values that
+the <code class="xref any docutils literal notranslate"><span class="pre">monitored_output_ports_weights_and_exponents</span></code> attribute of the <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a>, and are used by the ObjectiveMechanism’s <a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> to parametrize the contribution made to its output by each of the values that
 it monitors (see <a class="reference internal" href="ObjectiveMechanism.html#objectivemechanism-function"><span class="std std-ref">ObjectiveMechanism Function</span></a>).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>List[Tuple(float, float)]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism">
+<span class="sig-name descname"><span class="pre">objective_mechanism</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism" title="Link to this definition">¶</a></dt>
+<dd><p><a class="reference internal" href="ObjectiveMechanism.html"><span class="doc">ObjectiveMechanism</span></a> that monitors and evaluates the values specified in the LCControlMechanism’s
+<strong>objective_mechanism</strong> argument, and transmits the result to the LCControlMechanism’s <em>OUTCOME</em>
+<a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.input_port" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.input_port"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">input_port</span></code></a>, that drives its phasic response
+(see <a class="reference internal" href="#lccontrolmechanism-objectivemechanism"><span class="std std-ref">ObjectiveMechanism</span></a> for additional details).</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><a class="reference internal" href="ObjectiveMechanism.html#psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism" title="psyneulink.core.components.mechanisms.processing.objectivemechanism.ObjectiveMechanism">ObjectiveMechanism</a></p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function">
-<span class="sig-name descname"><span class="pre">function</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">function</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="Link to this definition">¶</a></dt>
 <dd><p>takes the LCControlMechanism’s <a class="reference internal" href="#lccontrolmechanism-input"><span class="std std-ref">input</span></a> and generates its response
 &lt;LCControlMechanism_Output&gt;` under
 the influence of the <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a> Function’s <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator.mode" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator.mode"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">mode</span></code></a> attribute
 (see <a class="reference internal" href="#lccontrolmechanism-function"><span class="std std-ref">Function</span></a> for additional details).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p><a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator">FitzHughNagumoIntegrator</a></p>
 </dd>
 </dl>
@@ -506,26 +535,27 @@ the influence of the <a class="reference internal" href="IntegratorFunctions.htm
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation">
-<span class="sig-name descname"><span class="pre">control_allocation</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="Permalink to this definition">¶</a></dt>
-<dd><p>contains a single item — the result of the LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> —
-that is assigned as the <a class="reference internal" href="ControlSignal.html#psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal.allocation" title="psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal.allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">allocation</span></code></a> for the LCControlMechanism’s single
-<a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignal</span></a>, listed in its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_signals" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_signals"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_signals</span></code></a> attribute;  the control_allocation is the same as the
-ControlMechanism’s <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.value"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">value</span></code></a> attribute).</p>
+<span class="sig-name descname"><span class="pre">control_allocation</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="Link to this definition">¶</a></dt>
+<dd><p>contains a single item computed from the LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.scaling_factor_gain" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.scaling_factor_gain"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">scaling_factor_gain</span></code></a> and <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.base_level_gain" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.base_level_gain"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">base_level_gain</span></code></a>
+parameters and the <code class="xref any docutils literal notranslate"><span class="pre">w</span></code> term (2nd value) returned by the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a>
+function;  this is assigned as the <a class="reference internal" href="ControlSignal.html#psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal.allocation" title="psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal.allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">allocation</span></code></a> for the LCControlMechanism’s single
+<a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignal</span></a> (listed in its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_signals" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_signals"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_signals</span></code></a> attribute), and is the same as the LCControlMechanism’s
+<code class="xref any docutils literal notranslate"><span class="pre">output_values</span></code> attribute.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
-<dd class="field-odd"><p>2d np.array</p>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>np.ndarray</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_signals">
-<span class="sig-name descname"><span class="pre">control_signals</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_signals" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">control_signals</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_signals" title="Link to this definition">¶</a></dt>
 <dd><p>contains the LCControlMechanism’s single <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignal</span></a>, which sends <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjections</span></a> to the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of each of the Mechanisms
 listed in the LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">modulated_mechanisms</span></code></a>
 attribute.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>List[<a class="reference internal" href="ControlSignal.html#psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal" title="psyneulink.core.components.ports.modulatorysignals.controlsignal.ControlSignal">ControlSignal</a>]</p>
 </dd>
 </dl>
@@ -533,12 +563,12 @@ attribute.</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_projections">
-<span class="sig-name descname"><span class="pre">control_projections</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_projections" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">control_projections</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_projections" title="Link to this definition">¶</a></dt>
 <dd><p>list of <a class="reference internal" href="ControlProjection.html"><span class="doc">ControlProjections</span></a> sent by the LCControlMechanism’s <a class="reference internal" href="ControlSignal.html"><span class="doc">ControlSignal</span></a>, each of
 which projects to the <a class="reference internal" href="ParameterPort.html"><span class="doc">ParameterPort</span></a> for the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_param</span></a> of the
 <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> of one of the Mechanisms listed in <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">modulated_mechanisms</span></code></a> attribute.</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>List[<a class="reference internal" href="ControlProjection.html#psyneulink.core.components.projections.modulatory.controlprojection.ControlProjection" title="psyneulink.core.components.projections.modulatory.controlprojection.ControlProjection">ControlProjection</a>]</p>
 </dd>
 </dl>
@@ -546,23 +576,32 @@ which projects to the <a class="reference internal" href="ParameterPort.html"><s
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms">
-<span class="sig-name descname"><span class="pre">modulated_mechanisms</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms" title="Permalink to this definition">¶</a></dt>
-<dd><p>list of <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanisms</span></a> modulated by the LCControlMechanism.</p>
-<p>initial_w_FitzHughNagumo : float : default 0.0
-sets <code class="xref any docutils literal notranslate"><span class="pre">initial_w</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
+<span class="sig-name descname"><span class="pre">modulated_mechanisms</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms" title="Link to this definition">¶</a></dt>
+<dd><p>list of <a class="reference internal" href="Mechanism.html"><span class="doc">Mechanisms</span></a> modulated by the LCControlMechanism (see <a class="reference internal" href="#lccontrolmechanism-modulated-mechanisms"><span class="std std-ref">Mechanisms to Modulate</span></a> for additional information).</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>List[Mechanism]</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.initial_w_FitzHughNagumo">
+<span class="sig-name descname"><span class="pre">initial_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.initial_w_FitzHughNagumo" title="Link to this definition">¶</a></dt>
+<dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">initial_w</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>float : default 0.0</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.initial_v_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">initial_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.initial_v_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">initial_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.initial_v_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">initial_v</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 0.0</p>
 </dd>
 </dl>
@@ -570,11 +609,11 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_step_size_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">time_step_size_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_step_size_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">time_step_size_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_step_size_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">time_step_size</span></code> on the LCControlMechanism’s
 <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 0.0</p>
 </dd>
 </dl>
@@ -582,10 +621,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.t_0_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">t_0_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.t_0_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">t_0_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.t_0_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">t_0</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 0.0</p>
 </dd>
 </dl>
@@ -593,10 +632,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.a_v_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">a_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.a_v_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">a_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.a_v_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">a_v</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default -1/3</p>
 </dd>
 </dl>
@@ -604,10 +643,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.b_v_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">b_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.b_v_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">b_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.b_v_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">b_v</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 0.0</p>
 </dd>
 </dl>
@@ -615,10 +654,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.c_v_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">c_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.c_v_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">c_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.c_v_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">c_v</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 1.0</p>
 </dd>
 </dl>
@@ -626,10 +665,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.d_v_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">d_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.d_v_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">d_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.d_v_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">d_v</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 0.0</p>
 </dd>
 </dl>
@@ -637,10 +676,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.e_v_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">e_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.e_v_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">e_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.e_v_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">e_v</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default -1.0</p>
 </dd>
 </dl>
@@ -648,10 +687,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.f_v_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">f_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.f_v_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">f_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.f_v_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">f_v</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 1.0</p>
 </dd>
 </dl>
@@ -659,10 +698,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.threshold_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">threshold_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.threshold_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">threshold_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.threshold_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">threshold</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default -1.0</p>
 </dd>
 </dl>
@@ -670,11 +709,11 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_constant_v_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">time_constant_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_constant_v_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">time_constant_v_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_constant_v_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">time_constant_w</span></code> on the LCControlMechanism’s
 <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 1.0</p>
 </dd>
 </dl>
@@ -682,10 +721,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.a_w_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">a_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.a_w_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">a_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.a_w_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">a_w</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 1.0</p>
 </dd>
 </dl>
@@ -693,10 +732,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.b_w_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">b_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.b_w_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">b_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.b_w_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">b_w</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default -0.8,</p>
 </dd>
 </dl>
@@ -704,10 +743,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.c_w_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">c_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.c_w_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">c_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.c_w_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">c_w</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 0.7</p>
 </dd>
 </dl>
@@ -715,10 +754,10 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.mode_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">mode_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.mode_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">mode_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.mode_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">mode</span></code> on the LCControlMechanism’s <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 1.0</p>
 </dd>
 </dl>
@@ -726,11 +765,11 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.uncorrelated_activity_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">uncorrelated_activity_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.uncorrelated_activity_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">uncorrelated_activity_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.uncorrelated_activity_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">uncorrelated_activity</span></code> on the LCControlMechanism’s
 <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 0.0</p>
 </dd>
 </dl>
@@ -738,11 +777,11 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_constant_w_FitzHughNagumo">
-<span class="sig-name descname"><span class="pre">time_constant_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_constant_w_FitzHughNagumo" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">time_constant_w_FitzHughNagumo</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_constant_w_FitzHughNagumo" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">time_constant_w</span></code> on the LCControlMechanism’s
 <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default  12.5</p>
 </dd>
 </dl>
@@ -750,11 +789,11 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.integration_method">
-<span class="sig-name descname"><span class="pre">integration_method</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.integration_method" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">integration_method</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.integration_method" title="Link to this definition">¶</a></dt>
 <dd><p>sets <code class="xref any docutils literal notranslate"><span class="pre">integration_method</span></code> on the LCControlMechanism’s
 <a class="reference internal" href="IntegratorFunctions.html#fitzhughnagumointegrator"><span class="std std-ref">FitzHughNagumoIntegrator</span></a> function</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default “RK4”</p>
 </dd>
 </dl>
@@ -762,14 +801,14 @@ sets <code class="xref any docutils literal notranslate"><span class="pre">initi
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.base_level_gain">
-<span class="sig-name descname"><span class="pre">base_level_gain</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.base_level_gain" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">base_level_gain</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.base_level_gain" title="Link to this definition">¶</a></dt>
 <dd><p>sets the base value in the equation used to compute the time-dependent gain value that the LCControl applies
 to each of the mechanisms it modulates</p>
 <div class="math notranslate nohighlight">
 \[g(t) = G + k w(t)\]</div>
 <p>base_level_gain = G</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 0.5</p>
 </dd>
 </dl>
@@ -777,68 +816,118 @@ to each of the mechanisms it modulates</p>
 
 <dl class="py attribute">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.scaling_factor_gain">
-<span class="sig-name descname"><span class="pre">scaling_factor_gain</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.scaling_factor_gain" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">scaling_factor_gain</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.scaling_factor_gain" title="Link to this definition">¶</a></dt>
 <dd><p>sets the scaling factor in the equation used to compute the time-dependent gain value that the LCControl
 applies to each of the mechanisms it modulates</p>
 <div class="math notranslate nohighlight">
 \[g(t) = G + k w(t)\]</div>
 <p>scaling_factor_gain = k</p>
 <dl class="field-list simple">
-<dt class="field-odd">Type</dt>
+<dt class="field-odd">Type<span class="colon">:</span></dt>
 <dd class="field-odd"><p>float : default 3.0</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.value">
+<span class="sig-name descname"><span class="pre">value</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.value" title="Link to this definition">¶</a></dt>
+<dd><p>contains four values; the first is the <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a>,
+followed by the three values – the <code class="xref any docutils literal notranslate"><span class="pre">w</span></code>, <code class="xref any docutils literal notranslate"><span class="pre">v</span></code>, and <code class="xref any docutils literal notranslate"><span class="pre">x</span></code> terms – returned by the LCControlMechanism’s
+<a class="reference internal" href="IntegratorFunctions.html#psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator" title="psyneulink.core.components.functions.stateful.integratorfunctions.FitzHughNagumoIntegrator"><code class="xref any py py-class docutils literal notranslate"><span class="pre">FitzHughNagumoIntegrator</span></code></a> function.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
+<p>This is <em>not</em> the same as the <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.output_values" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.output_values"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">output_values</span></code></a> attribute,
+which contains only its <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a>.</p>
+</div>
+<div class="technical-note docutils container">
+<p>this is the value returned by the LCControlMechanism’s _execute method, which uses values returned by the
+LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">function</span></code></a> to compute its <code class="xref any docutils literal notranslate"><span class="pre">control_allocation</span>
+<span class="pre">LCControlMechanism.control_allocation&gt;</span></code>.</p>
+</div>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
+</dd>
+</dl>
+</dd></dl>
+
+<dl class="py attribute">
+<dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.output_values">
+<span class="sig-name descname"><span class="pre">output_values</span></span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.output_values" title="Link to this definition">¶</a></dt>
+<dd><p>contains the value returned by the LCControlMechanism when it is executed, which is the same as its
+<a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">control_allocation</span></code></a>.</p>
+<dl class="field-list simple">
+<dt class="field-odd">Type<span class="colon">:</span></dt>
+<dd class="field-odd"><p>ndarray</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._validate_params">
-<span class="sig-name descname"><span class="pre">_validate_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request_set</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_set</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._validate_params" title="Permalink to this definition">¶</a></dt>
-<dd><p>Validate modulated_mechanisms argument.</p>
-<p>Validate that <strong>modulated_mechanisms</strong> is either a Composition or a list of eligible Mechanisms .
-Eligible Mechanisms are ones with a <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base"><code class="xref any py py-class docutils literal notranslate"><span class="pre">function</span></code></a> that has a multiplicative_param.</p>
+<span class="sig-name descname"><span class="pre">_validate_params</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">request_set</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">target_set</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._validate_params" title="Link to this definition">¶</a></dt>
+<dd><p>Validate modulated_mechanisms argument.
+Validate that <strong>modulated_mechanisms</strong> is either a Composition or a list of eligible Mechanisms;
+eligible Mechanisms are ones with a <a class="reference internal" href="Mechanism.html#psyneulink.core.components.mechanisms.mechanism.Mechanism_Base" title="psyneulink.core.components.mechanisms.mechanism.Mechanism_Base"><code class="xref any py py-class docutils literal notranslate"><span class="pre">function</span></code></a> that has a multiplicative_param.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_objective_mechanism">
+<span class="sig-name descname"><span class="pre">_instantiate_objective_mechanism</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">input_ports</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_objective_mechanism" title="Link to this definition">¶</a></dt>
+<dd><p>Instantiate ObjectiveMechanism with CombineMeans as its function then call super()</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_output_ports">
-<span class="sig-name descname"><span class="pre">_instantiate_output_ports</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_output_ports" title="Permalink to this definition">¶</a></dt>
-<dd><p>Instantiate ControlSignals and assign ControlProjections to Mechanisms in self.modulated_mechanisms</p>
+<span class="sig-name descname"><span class="pre">_instantiate_output_ports</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_output_ports" title="Link to this definition">¶</a></dt>
+<dd><p>Override to ensure that ControlSignals are instantiated even though self.control is not specified.
+LCControlMechanism automatically assigns ControlSignals, so no control specification is needed in constructor;
+super()._instantiate_output_ports does not call _instantiate_control_signals if self.control is not specified;
+so, override is needed to ensure _instantiate_control_signals is called.</p>
+</dd></dl>
+
+<dl class="py method">
+<dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_control_signals">
+<span class="sig-name descname"><span class="pre">_instantiate_control_signals</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_control_signals" title="Link to this definition">¶</a></dt>
+<dd><p>Instantiate ControlSignals and assign ControlProjections to Mechanisms in self.modulated_mechanisms.
+If <strong>modulated_mechanisms</strong> argument of constructor is specified as <em>ALL</em>, assign all ProcessingMechanisms</p>
+<blockquote>
+<div><p>in Compositions to which LCControlMechanism belongs to self.modulated_mechanisms.</p>
+</div></blockquote>
 <dl class="simple">
-<dt>If <strong>modulated_mechanisms</strong> argument of constructor was specified as <em>ALL</em>, assign all ProcessingMechanisms</dt><dd><p>in Compositions to which LCControlMechanism belongs to self.modulated_mechanisms.</p>
-</dd>
 <dt>Instantiate ControlSignal with Projection to the ParameterPort for the multiplicative_param of every</dt><dd><p>Mechanism listed in self.modulated_mechanisms.</p>
 </dd>
 </dl>
 </dd></dl>
 
 <dl class="py method">
-<dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._check_for_composition">
-<span class="sig-name descname"><span class="pre">_check_for_composition</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._check_for_composition" title="Permalink to this definition">¶</a></dt>
-<dd><p>Allow Component to check whether it or its attributes are suitable for inclusion in a Composition
-Called by Composition.add_node.</p>
-</dd></dl>
-
-<dl class="py method">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._execute">
-<span class="sig-name descname"><span class="pre">_execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._execute" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">_execute</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">variable</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">context</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">runtime_params</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._execute" title="Link to this definition">¶</a></dt>
 <dd><p>Updates LCControlMechanism’s ControlSignal based on input and mode parameter value</p>
+<dl class="field-list simple">
+<dt class="field-odd">Return type<span class="colon">:</span></dt>
+<dd class="field-odd"><p><span class="sphinx_autodoc_typehints-type">(<code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>, <code class="xref py py-class docutils literal notranslate"><span class="pre">ndarray</span></code>)</span></p>
+</dd>
+</dl>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.add_modulated_mechanisms">
-<span class="sig-name descname"><span class="pre">add_modulated_mechanisms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mechanisms</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.add_modulated_mechanisms" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">add_modulated_mechanisms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mechanisms</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.add_modulated_mechanisms" title="Link to this definition">¶</a></dt>
 <dd><p>Add ControlProjections to the specified Mechanisms.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.remove_modulated_mechanisms">
-<span class="sig-name descname"><span class="pre">remove_modulated_mechanisms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mechanisms</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.remove_modulated_mechanisms" title="Permalink to this definition">¶</a></dt>
+<span class="sig-name descname"><span class="pre">remove_modulated_mechanisms</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">mechanisms</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.remove_modulated_mechanisms" title="Link to this definition">¶</a></dt>
 <dd><p>Remove the ControlProjections to the specified Mechanisms.</p>
 </dd></dl>
 
 <dl class="py method">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show">
-<span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show" title="Permalink to this definition">¶</a></dt>
-<dd><p>Display the <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPorts</span></a> monitored by the LCControlMechanism’s <a class="reference internal" href="AGTControlMechanism.html#psyneulink.library.components.mechanisms.modulatory.control.agt.agtcontrolmechanism.AGTControlMechanism.objective_mechanism" title="psyneulink.library.components.mechanisms.modulatory.control.agt.agtcontrolmechanism.AGTControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a>
+<span class="sig-name descname"><span class="pre">show</span></span><span class="sig-paren">(</span><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show" title="Link to this definition">¶</a></dt>
+<dd><p>Display the <a class="reference internal" href="OutputPort.html"><span class="doc">OutputPorts</span></a> monitored by the LCControlMechanism’s <a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism" title="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism"><code class="xref any py py-attr docutils literal notranslate"><span class="pre">objective_mechanism</span></code></a>
 and the <a class="reference internal" href="Functions.html#function-modulatory-params"><span class="std std-ref">multiplicative_params</span></a> modulated by the LCControlMechanism.</p>
 </dd></dl>
 
@@ -846,10 +935,9 @@ and the <a class="reference internal" href="Functions.html#function-modulatory-p
 
 <dl class="py exception">
 <dt class="sig sig-object py" id="psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanismError">
-<em class="property"><span class="pre">exception</span> </em><span class="sig-prename descclassname"><span class="pre">psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.</span></span><span class="sig-name descname"><span class="pre">LCControlMechanismError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">error_value</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanismError" title="Permalink to this definition">¶</a></dt>
+<em class="property"><span class="k"><span class="pre">exception</span></span><span class="w"> </span></em><span class="sig-prename descclassname"><span class="pre">psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.</span></span><span class="sig-name descname"><span class="pre">LCControlMechanismError</span></span><span class="sig-paren">(</span><em class="sig-param"><span class="n"><span class="pre">message</span></span></em>, <em class="sig-param"><span class="n"><span class="pre">data</span></span><span class="o"><span class="pre">=</span></span><span class="default_value"><span class="pre">None</span></span></em><span class="sig-paren">)</span><a class="headerlink" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanismError" title="Link to this definition">¶</a></dt>
 <dd></dd></dl>
 
-</section>
 </section>
 
 
@@ -917,6 +1005,49 @@ and the <a class="reference internal" href="Functions.html#function-modulatory-p
 </li>
 <li><a class="reference internal" href="#execution">Execution</a></li>
 <li><a class="reference internal" href="#class-reference">Class Reference</a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism</span></code></a><ul>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitor_for_control"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.monitor_for_control</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.monitored_output_ports_weights_and_exponents"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.monitored_output_ports_weights_and_exponents</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.objective_mechanism"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.objective_mechanism</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.function"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.function</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_allocation"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.control_allocation</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_signals"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.control_signals</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.control_projections"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.control_projections</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.modulated_mechanisms"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.modulated_mechanisms</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.initial_w_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.initial_w_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.initial_v_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.initial_v_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_step_size_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.time_step_size_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.t_0_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.t_0_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.a_v_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.a_v_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.b_v_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.b_v_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.c_v_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.c_v_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.d_v_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.d_v_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.e_v_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.e_v_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.f_v_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.f_v_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.threshold_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.threshold_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_constant_v_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.time_constant_v_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.a_w_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.a_w_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.b_w_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.b_w_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.c_w_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.c_w_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.mode_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.mode_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.uncorrelated_activity_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.uncorrelated_activity_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.time_constant_w_FitzHughNagumo"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.time_constant_w_FitzHughNagumo</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.integration_method"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.integration_method</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.base_level_gain"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.base_level_gain</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.scaling_factor_gain"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.scaling_factor_gain</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.value"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.value</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.output_values"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.output_values</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._validate_params"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism._validate_params()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_objective_mechanism"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism._instantiate_objective_mechanism()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_output_ports"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism._instantiate_output_ports()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._instantiate_control_signals"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism._instantiate_control_signals()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism._execute"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism._execute()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.add_modulated_mechanisms"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.add_modulated_mechanisms()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.remove_modulated_mechanisms"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.remove_modulated_mechanisms()</span></code></a></li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanism.show"><code class="docutils literal notranslate"><span class="pre">LCControlMechanism.show()</span></code></a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#psyneulink.library.components.mechanisms.modulatory.control.agt.lccontrolmechanism.LCControlMechanismError"><code class="docutils literal notranslate"><span class="pre">LCControlMechanismError</span></code></a></li>
 </ul>
 </li>
 </ul>
@@ -934,10 +1065,11 @@ and the <a class="reference internal" href="Functions.html#function-modulatory-p
 
      
        <script type="text/javascript" id="documentation_options" data-url_root="./" src="_static/documentation_options.js"></script>
-         <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-         <script src="_static/jquery.js"></script>
-         <script src="_static/underscore.js"></script>
-         <script src="_static/doctools.js"></script>
+         <script src="_static/jquery.js?v=5d32c60e"></script>
+         <script src="_static/_sphinx_javascript_frameworks_compat.js?v=2cd50e6c"></script>
+         <script src="_static/documentation_options.js?v=69462f6e"></script>
+         <script src="_static/doctools.js?v=9bcbadda"></script>
+         <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
          <script async="async" src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
      
 

@@ -1,5 +1,6 @@
 # Import all dependencies.
 import argparse
+from pathlib import Path
 
 import numpy as np
 import psyneulink as pnl
@@ -7,6 +8,12 @@ import psyneulink as pnl
 
 parser = argparse.ArgumentParser()
 parser.add_argument('--no-plot', action='store_false', help='Disable plotting', dest='enable_plot')
+parser.add_argument(
+    '--output-dir',
+    type=Path,
+    help='Directory for exported images, if plotting enabled (default: %%(default)s)',
+    default=Path.cwd(),
+)
 args = parser.parse_args()
 
 # --------------------------------- Global Variables ----------------------------------------
@@ -52,14 +59,14 @@ trials = 1100   # number of trials to reproduce Figure 3 from Nieuwenhuis et al.
 
 # First, we create the 3 layers of the behavioral network, i.e. INPUT LAYER, DECISION LAYER, and RESPONSE LAYER.
 input_layer = pnl.TransferMechanism(
-    size=3,                      # Number of units in input layer
+    input_shapes=3,                      # Number of units in input layer
     initial_value=[[0.0, 0.0, 0.0]],     # Initial input values
     name='INPUT LAYER'                  # Define the name of the layer; this is optional,
 )                 # but will help you to overview your model later on
 
 # Create Decision Layer  --- [ Target 1, Target 2, Distractor ]
 decision_layer = pnl.LCAMechanism(
-    size=3,                            # Number of units in input layer
+    input_shapes=3,                            # Number of units in input layer
     initial_value=[[0.0, 0.0, 0.0]],    # Initial input values
     time_step_size=dt,                 # Integration step size
     leak=1.0,                         # Sets off diagonals to negative values
@@ -79,7 +86,7 @@ for output_port in decision_layer.output_ports:
 
 # Create Response Layer  --- [ Target1, Target2 ]
 response_layer = pnl.LCAMechanism(
-    size=2,                                        # Number of units in input layer
+    input_shapes=2,                                        # Number of units in input layer
     initial_value=[[0.0, 0.0]],                    # Initial input values
     time_step_size=dt,                             # Integration step size
     leak=1.0,                                     # Sets off diagonals to negative values
@@ -127,7 +134,7 @@ decision_pathway = pnl.Pathway(
 LC = pnl.LCControlMechanism(
     integration_method="EULER",       # We set the integration method to Euler like in the paper
     threshold_FitzHughNagumo=a,                  # Here we use the Euler method for integration and we want to set the parameters,
-    uncorrelated_activity_FitzHughNagumo=d,      # for the FitzHugh–Nagumo system.
+    uncorrelated_activity_FitzHughNagumo=d,      # for the FitzHugh–Nagumo Composition.
     time_step_size_FitzHughNagumo=dt,
     mode_FitzHughNagumo=C,
     time_constant_v_FitzHughNagumo=tau_v,
@@ -161,7 +168,7 @@ LC = pnl.LCControlMechanism(
 # Log value of LC
 LC.set_log_conditions('value')
 
-# Set initial gain to G + k*initial_w, when the System runs the very first time,
+# Set initial gain to G + k*initial_w, when the Composition runs the very first time,
 # since the decison layer executes before the LC and hence needs one initial gain value to start with.
 for output_port in LC.output_ports:
     output_port.parameters.value.set(output_port.value * (G + k * initial_w), override=True)
@@ -199,23 +206,23 @@ time = np.concatenate((stimulus_T1, stimulus_T2, stimulus_T3, stimulus_T4, stimu
 # assign inputs to input_layer (Origin Mechanism) for each trial
 stim_list_dict = {input_layer: time}
 
-# show the system
+# show the Composition
 # task.show_graph()
 
-# run the system
+# run the Composition
 task.run(stim_list_dict, num_trials=trials)
 
 
-# This displays a diagram of the System
+# This displays a diagram of the Composition
 # task.show_graph()
 
 LC_results = LC.log.nparray()[1][1]        # get logged results
 LC_results_w = np.zeros([trials])          # get LC_results_w
 for i in range(trials):
-    LC_results_w[i] = LC_results[5][i + 1][2][0][0]
+    LC_results_w[i] = LC_results[5][i + 1][2][0]
 LC_results_v = np.zeros([trials])          # get LC_results_v
 for i in range(trials):
-    LC_results_v[i] = LC_results[5][i + 1][1][0][0]
+    LC_results_v[i] = LC_results[5][i + 1][1][0]
 
 
 def h_v(v, C, d):                   # Compute h(v)
@@ -246,4 +253,7 @@ if args.enable_plot:
     plt.title('Nieuwenhuis 2005 PsyNeuLink Lag 2 without noise', fontweight='bold')  # Set title
     ax.set_ylim((-0.2, 1.0))                     # Set left y axis limits
     ax2.set_ylim((0.0, 0.4))                    # Set right y axis limits
-    plt.show(block=not pnl._called_from_pytest)
+
+    plt_fname = Path(__file__).with_suffix('').name
+    plt.savefig(args.output_dir.joinpath(plt_fname).with_suffix('.png'))
+    plt.show()

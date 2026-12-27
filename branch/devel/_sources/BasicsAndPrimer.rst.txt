@@ -77,8 +77,8 @@ Primer
 
 The examples below are intended to provide quick illustrations of some of PsyNeuLink's basic and more advanced
 capabilities.  They assume some experience with computational modeling and/or relevant background knowledge.  The
-`tutorial <>` provides additional introductory material for those who are newer to computational modeling, as well as a
-more detailed and comprehensive introduction to the use of PsyNeuLink.
+`tutorial <Tutorial>` provides additional introductory material for those who are newer to computational modeling,
+as well as a more detailed and comprehensive introduction to the use of PsyNeuLink.
 
 .. _BasicsAndPrimer_Simple_Configurations:
 
@@ -87,20 +87,20 @@ Simple Configurations
 
 Mechanisms can be executed on their own (to gain familiarity with their operation, or for use in other Python
 applications), or linked together and run in a Composition to implement part of, or an entire model. Linking
-Mechanisms for execution can be as simple as creating them and then assiging them to a Composition in a list --
+Mechanisms for execution can be as simple as creating them and then assigning them to a Composition in a list --
 PsyNeuLink provides the necessary Projections that connect each to the next one in the list, making reasonable
-assumptions about their connectivity.  The following example creates a 3-layered 5-2-5 neural network
-encoder network, the first layer of which takes an an array of length 5 as its input, and uses a `Linear` function
+assumptions about their connectivity.  The following example creates a 3-layered 5-2-5 feedforward neural network,
+the first layer of which takes an array of length 5 as its input, and uses a `Linear` function
 (the default for a `ProcessingMechanism`), and the other two of which take 1d arrays of the specified sizes and use a
 `Logistic` function::
 
     # Construct the Mechanisms:
-    input_layer = ProcessingMechanism(size=5, name='Input')
-    hidden_layer = ProcessingMechanism(size=2, function=Logistic, name='hidden')
-    output_layer = ProcessingMechanism(size=5, function=Logistic, name='output')
+    input_layer = ProcessingMechanism(input_shapes=5, name='Input')
+    hidden_layer = ProcessingMechanism(input_shapes=2, function=Logistic, name='hidden')
+    output_layer = ProcessingMechanism(input_shapes=5, function=Logistic, name='output')
 
     # Construct the Composition:
-    my_encoder = Composition(pathways=[[input_layer, hidden_layer, output_layer]])
+    my_network = Composition(pathways=[[input_layer, hidden_layer, output_layer]])
 
 Each of the Mechanisms can be executed individually, by simply calling its `execute <Mechanism_Base.execute>` method
 with an appropriately-sized input array, for example::
@@ -131,7 +131,7 @@ of computational models in neuroscience and psychology (see `json`)
 The Composition can be run by calling its `run <Composition.run>` method, with an input array appropriately sized for
 the first Mechanism in the pathway (in this case, the input_layer)::
 
-    my_encoder.run([1, 4.7, 3.2, 6, 2])
+    my_network.run([1, 4.7, 3.2, 6, 2])
     [array([0.88079707, 0.88079707, 0.88079707, 0.88079707, 0.88079707])]
 
 The order in which Mechanisms appear in the list of the **pathways** argument of the Composition's constructor
@@ -143,37 +143,38 @@ of the examples further below.
 PsyNeuLink picks sensible defaults when necessary Components are not specified.  In the example above no `Projections
 <Projection>` were actually specified, so PsyNeuLink automatically created the appropriate types (in this case,
 `MappingProjections<MappingProjection>`), and sized them appropriately to connect each pair of Mechanisms. Each
-Projection has a `matrix <Projection.matrix>` parameter that weights the connections between the elements of the output
+Projection has a `matrix <Projection_Base.matrix>` parameter that weights the connections between the elements of the
+output
 of its `sender <Projection.sender>` and those of the input to its `receiver <Projection.receiver>`.  Here, the
 default is to use a `FULL_CONNECTIVITY_MATRIX`, that connects every element of the sender's array to every element of
 the receiver's array with a weight of 1. However, it is easy to specify a Projection explicitly, including its
 matrix, simply by inserting them in between the Mechanisms in the pathway::
 
     my_projection = MappingProjection(matrix=(.2 * np.random.rand(2, 5)) - .1))
-    my_encoder = Composition()
-    my_encoder.add_linear_processing_pathway([input_layer, my_projection, hidden_layer, output_layer])
+    my_network = Composition()
+    my_network.add_linear_processing_pathway([input_layer, my_projection, hidden_layer, output_layer])
 
 The first line above creates a Projection with a 2x5 matrix of random weights constrained to be between -.1 and +.1,
-which is then inserted in the pathway between the ``input_layer`` and ``hiddeen_layer``.  Note that here, one of the
+which is then inserted in the pathway between the ``input_layer`` and ``hidden_layer``.  Note that here, one of the
 Composition's `pathway addition methods <Composition_Pathway_Addition_Methods>` is used to create the pathway, as an
 alternative to specifying it in the **pathways** argument of the constructor (as shown in the initial example). The
 Projection's matrix itself could also have been inserted directly, as follows::
 
-    my_encoder.add_linear_processing_pathway([input_layer, (.2 * np.random.rand(2, 5)) - .1)), hidden_layer, output_layer])
+    my_network.add_linear_processing_pathway([input_layer, (.2 * np.random.rand(2, 5)) - .1)), hidden_layer, output_layer])
 
 PsyNeuLink knows to create a MappingProjection using the matrix.  PsyNeuLink is also flexible.  For example,
 a recurrent Projection from the ``output_layer`` back to the ``hidden_layer`` can be added simply by adding another
 entry to the pathway::
 
-    my_encoder.add_linear_processing_pathway([input_layer, hidden_layer, output_layer, hidden_layer])
+    my_network.add_linear_processing_pathway([input_layer, hidden_layer, output_layer, hidden_layer])
 
 This tells PsyNeuLink to create a Projection from the output_layer back to the hidden_layer.  The same could have also
 been accomplished by explicitly creating the recurrent connection::
 
-    my_encoder.add_linear_processing_pathway([input_layer, hidden_layer, output_layer])
-    recurent_projection = MappingProjection(sender=output_layer,
+    my_network.add_linear_processing_pathway([input_layer, hidden_layer, output_layer])
+    recurrent_projection = MappingProjection(sender=output_layer,
                       receiver=hidden_layer)
-    my_encoder.add_projection(recurent_projection)
+    my_network.add_projection(recurrent_projection)
 
 
 .. _BasicsAndPrimer_Elaborate_Configurations:
@@ -188,22 +189,22 @@ of those to perform based on a task instruction. These all converge on a common 
 drift diffusion (DDM) decision mechanism responsible for determining the response::
 
     # Construct the color naming pathway:
-    color_input = ProcessingMechanism(name='COLOR INPUT', size=2) # note: default function is Linear
+    color_input = ProcessingMechanism(name='COLOR INPUT', input_shapes=2) # note: default function is Linear
     color_input_to_hidden_wts = np.array([[2, -2], [-2, 2]])
-    color_hidden = ProcessingMechanism(name='COLOR HIDDEN', size=2, function=Logistic(bias=-4))
+    color_hidden = ProcessingMechanism(name='COLOR HIDDEN', input_shapes=2, function=Logistic(bias=-4))
     color_hidden_to_output_wts = np.array([[2, -2], [-2, 2]])
-    output = ProcessingMechanism(name='OUTPUT', size=2 , function=Logistic)
+    output = ProcessingMechanism(name='OUTPUT', input_shapes=2 , function=Logistic)
     color_pathway = [color_input, color_input_to_hidden_wts, color_hidden, color_hidden_to_output_wts, output]
 
     # Construct the word reading pathway (using the same output_layer)
-    word_input = ProcessingMechanism(name='WORD INPUT', size=2)
+    word_input = ProcessingMechanism(name='WORD INPUT', input_shapes=2)
     word_input_to_hidden_wts = np.array([[3, -3], [-3, 3]])
-    word_hidden = ProcessingMechanism(name='WORD HIDDEN', size=2, function=Logistic(bias=-4))
+    word_hidden = ProcessingMechanism(name='WORD HIDDEN', input_shapes=2, function=Logistic(bias=-4))
     word_hidden_to_output_wts = np.array([[3, -3], [-3, 3]])
     word_pathway = [word_input, word_input_to_hidden_wts, word_hidden, word_hidden_to_output_wts, output]
 
     # Construct the task specification pathways
-    task_input = ProcessingMechanism(name='TASK INPUT', size=2)
+    task_input = ProcessingMechanism(name='TASK INPUT', input_shapes=2)
     task_color_wts = np.array([[4,4],[0,0]])
     task_word_wts = np.array([[0,0],[4,4]])
     task_color_pathway = [task_input, task_color_wts, color_hidden]
@@ -324,7 +325,7 @@ that uses a `leaky competing accumulator <https://www.ncbi.nlm.nih.gov/pubmed/11
 execute, simulating a situation in which the task instruction is processed before processing the color or word stimuli::
 
     # Modify consruction of task Mechanism:
-    task = LCAMechanism(name='TASK', size=2)
+    task = LCAMechanism(name='TASK', input_shapes=2)
 
     # Assign conditions to scheduler:
     Stroop_model.scheduler.add_condition(color_hidden, EveryNExecutions(task, 10))
@@ -373,7 +374,7 @@ conflict in the ``output`` Mechanism on each `trial <TimeScale.TRIAL>`, and use 
     control = ControlMechanism(name='CONTROL',
                                objective_mechanism=ObjectiveMechanism(name='Conflict Monitor',
                                                                       monitor=output,
-                                                                      function=Energy(size=2,
+                                                                      function=Energy(input_shapes=2,
                                                                                       matrix=[[0,-2.5],[-2.5,0]])),
                                default_allocation=[0.5],
                                control_signals=[(GAIN, task)])
@@ -936,14 +937,14 @@ For example, the following implements a network for learning semantic representa
     #   Representation_Input
 
     # Construct Mechanisms
-    rep_in = pnl.ProcessingMechanism(size=10, name='REP_IN')
-    rel_in = pnl.ProcessingMechanism(size=11, name='REL_IN')
-    rep_hidden = pnl.ProcessingMechanism(size=4, function=Logistic, name='REP_HIDDEN')
-    rel_hidden = pnl.ProcessingMechanism(size=5, function=Logistic, name='REL_HIDDEN')
-    rep_out = pnl.ProcessingMechanism(size=10, function=Logistic, name='REP_OUT')
-    prop_out = pnl.ProcessingMechanism(size=12, function=Logistic, name='PROP_OUT')
-    qual_out = pnl.ProcessingMechanism(size=13, function=Logistic, name='QUAL_OUT')
-    act_out = pnl.ProcessingMechanism(size=14, function=Logistic, name='ACT_OUT')
+    rep_in = pnl.ProcessingMechanism(input_shapes=10, name='REP_IN')
+    rel_in = pnl.ProcessingMechanism(input_shapes=11, name='REL_IN')
+    rep_hidden = pnl.ProcessingMechanism(input_shapes=4, function=Logistic, name='REP_HIDDEN')
+    rel_hidden = pnl.ProcessingMechanism(input_shapes=5, function=Logistic, name='REL_HIDDEN')
+    rep_out = pnl.ProcessingMechanism(input_shapes=10, function=Logistic, name='REP_OUT')
+    prop_out = pnl.ProcessingMechanism(input_shapes=12, function=Logistic, name='PROP_OUT')
+    qual_out = pnl.ProcessingMechanism(input_shapes=13, function=Logistic, name='QUAL_OUT')
+    act_out = pnl.ProcessingMechanism(input_shapes=14, function=Logistic, name='ACT_OUT')
 
     # Construct Composition
     comp = Composition(name='Rumelhart Semantic Network')
